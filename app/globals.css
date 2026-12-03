@@ -1,26 +1,97 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* 디자인 토큰 — 화면의 색·모서리·글꼴은 여기 한 곳에서만 정한다. (docs/design.md) */
+@theme {
+  --color-paper: #fbf8f1;
+  --color-cream: #f5efe2;
+  --color-beige: #e8ddc8;
+  --color-linen: #efe6d4;
+  --color-sage: #a7b89c;
+  --color-sage-deep: #6c8263;
+  --color-olive: #7d7b4c;
+  --color-olive-deep: #4d5133;
+  --color-blush: #eecbc4;
+  --color-blush-deep: #c98f88;
+  --color-gold: #d8b16a;
+  --color-ink: #3a392d;
+  --color-ink-soft: #6e6c5a;
+  --color-ink-faint: #9b9784;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --radius-card: 1.5rem;
+  --radius-pill: 999px;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-serif: var(--font-gowun-batang), "Nanum Myeongjo", serif;
+  --font-sans: var(--font-gowun-dodum), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(77 81 51 / 0.06), 0 12px 32px -12px rgb(77 81 51 / 0.22);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  /* 종이 위에 번진 수채 얼룩처럼 */
+  background-image:
+    radial-gradient(circle at 20% 0%, rgb(238 203 196 / 0.25), transparent 40%),
+    radial-gradient(circle at 100% 30%, rgb(167 184 156 / 0.22), transparent 45%);
+  background-attachment: fixed;
 }
+
+/* 카드: 반투명 종이 */
+.paper-card {
+  background: rgb(255 253 248 / 0.78);
+  border: 1px solid rgb(232 221 200 / 0.9);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(8px);
+}
+
+/* ── 정원 그림 움직임 ── */
+@keyframes drift {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.9; }
+  90% { opacity: 0.8; }
+  100% { transform: translate(-160px, 260px) rotate(220deg); opacity: 0; }
+}
+@keyframes float-mote {
+  0%, 100% { transform: translate(0, 0); opacity: 0.25; }
+  50% { transform: translate(6px, -14px); opacity: 0.9; }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
+}
+@keyframes ray {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes shimmer {
+  0%, 100% { transform: translateX(0); opacity: 0.35; }
+  50% { transform: translateX(10px); opacity: 0.8; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+.g-drift { animation: drift linear infinite; }
+.g-mote { animation: float-mote ease-in-out infinite; }
+.g-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite; }
+.g-ray { animation: ray 7s ease-in-out infinite; }
+.g-shimmer { animation: shimmer 5s ease-in-out infinite; }
+.g-twinkle { animation: twinkle 3.5s ease-in-out infinite; }
+
+.g-pick { cursor: pointer; outline: none; }
+.g-pick .g-lift { transition: transform 0.35s ease; transform-box: fill-box; transform-origin: 50% 100%; }
+.g-pick:hover .g-lift,
+.g-pick:focus-visible .g-lift { transform: translateY(-3px) scale(1.04); }
+.g-pick:focus-visible .g-ring { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .g-drift, .g-mote, .g-sway, .g-ray, .g-shimmer, .g-twinkle { animation: none; }
+  .g-pick .g-lift { transition: none; }
+}
+
+/* 가로로 둘러보는 정원(모바일)에서 스크롤 막대를 감춘다 */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

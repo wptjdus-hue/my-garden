@@ -1,69 +1,90 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Logo } from "@/components/AppShell";
+import { GardenScene } from "@/components/garden/GardenScene";
+import { PlantThumb } from "@/components/garden/PlantArt";
+import { BRAND, PRINCIPLES } from "@/lib/brand";
+import { SAMPLE_GARDEN, SAMPLE_NOW } from "@/lib/sample-garden";
+
+const METAPHORS = [
+  { from: "감정", to: "꽃", body: "그날의 마음을 적으면 한 송이 꽃이 피어나요." },
+  { from: "기억", to: "나무", body: "간직하고 싶은 순간은 나무가 되어 자라요." },
+  { from: "꿈", to: "씨앗", body: "꿈과 목표는 온실의 씨앗으로 빛나요." },
+  { from: "경험", to: "토양", body: "쌓인 기록은 정원을 품는 흙이 됩니다." },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <div className="flex flex-1 flex-col">
+      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Logo />
+        <Link href="/garden" className="rounded-full px-4 py-2 text-sm text-ink-soft hover:text-ink">
+          정원 보기
+        </Link>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6 lg:px-8">
+        {/* 첫 장면 */}
+        <section className="grid items-center gap-10 pt-6 md:pt-14 lg:grid-cols-[0.9fr_1.1fr]">
+          <div>
+            <p className="font-serif text-sm tracking-[0.25em] text-sage-deep">{BRAND.tagline}</p>
+            <h1 className="mt-4 font-serif text-[2.4rem] leading-[1.25] text-ink sm:text-5xl">
+              마음이 자라는
+              <br />
+              나만의 정원
+            </h1>
+            <p className="mt-5 max-w-md text-[15px] leading-7 text-ink-soft">{BRAND.description}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/garden" className="rounded-full bg-olive-deep px-6 py-3 text-sm text-paper shadow-[0_10px_24px_-10px_rgba(77,81,51,0.8)] transition hover:bg-olive">
+                정원에 들어가기
+              </Link>
+              <span className="text-xs text-ink-faint">가입은 곧 열려요 · 지금은 예시 정원을 둘러볼 수 있어요</span>
+            </div>
+          </div>
+          <div className="relative">
+            <div className="absolute -inset-6 -z-10 rounded-[40px] bg-gradient-to-br from-blush/40 via-transparent to-sage/30 blur-2xl" />
+            <div className="overflow-hidden rounded-[32px] border border-beige/80 shadow-[0_40px_80px_-40px_rgba(77,81,51,0.55)]">
+              <GardenScene garden={SAMPLE_GARDEN} now={new Date(SAMPLE_NOW)} season="spring" time="morning" decorative />
+            </div>
+          </div>
+        </section>
+
+        {/* 은유 */}
+        <section className="mt-20">
+          <h2 className="font-serif text-2xl text-ink">정원의 문법</h2>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {METAPHORS.map((m, i) => (
+              <li key={m.from} className="paper-card flex items-start gap-4 p-5">
+                <div className="grid h-20 w-14 shrink-0 place-items-end justify-center rounded-2xl bg-cream">
+                  <PlantThumb emotion={(["joy", "longing", "flutter", "anxiety"] as const)[i]} stage={([3, 3, 1, 2] as const)[i]} size={44} />
+                </div>
+                <div>
+                  <p className="font-serif text-lg text-ink">
+                    {m.from} <span className="text-ink-faint">→</span> {m.to}
+                  </p>
+                  <p className="mt-1 text-sm leading-6 text-ink-soft">{m.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* 철학 */}
+        <section className="mt-16 rounded-[32px] bg-gradient-to-br from-linen to-cream px-6 py-10 sm:px-10">
+          <h2 className="font-serif text-2xl text-ink">이 정원의 약속</h2>
+          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {PRINCIPLES.map((p) => (
+              <li key={p.title}>
+                <p className="font-serif text-base text-olive-deep">{p.title}</p>
+                <p className="mt-1.5 text-sm leading-6 text-ink-soft">{p.body}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
+
+      <footer className="border-t border-beige/60 py-8 text-center text-xs text-ink-faint">
+        {BRAND.name} · {BRAND.nameKo}
+      </footer>
     </div>
   );
 }
