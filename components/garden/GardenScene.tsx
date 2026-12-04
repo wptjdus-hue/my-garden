@@ -17,7 +17,7 @@ import { Watercolor } from "./Watercolor";
 import type { KeyboardEvent, ReactNode } from "react";
 import { EMOTION_KEYS, emotionOf } from "@/lib/emotions";
 import { growthStage, type Garden, type Season, type TimeOfDay } from "@/lib/garden";
-import { flowerMassSpots, FOUNTAIN, GREENHOUSE, TRELLIS, lushSpots, placeItems, PLANT_SLOTS, SCENE, TREE_SLOTS, depthScale } from "@/lib/layout";
+import { bloomedSpots, flowerMassSpots, FOUNTAIN, GREENHOUSE, TRELLIS, lushSpots, placeItems, PLANT_SLOTS, SCENE, TREE_SLOTS, depthScale } from "@/lib/layout";
 import { landFor, SKIES } from "@/lib/palette";
 import { PlantArt, PlantDefs } from "./PlantArt";
 import { TreeArt } from "./TreeArt";
@@ -74,6 +74,39 @@ const PAINTED_LIGHT: Record<TimeOfDay, string> = {
   night: "sepia(0.25) hue-rotate(160deg) brightness(0.56)",
 };
 
+// 그림 풍경 위에 아침 · 해질녘 · 밤의 빛을 덧입힌다.
+function TimeLight({ time }: { time: TimeOfDay }) {
+  if (time === "day") return null;
+  const wash = { morning: ["#FFE9B8", 0.2], dusk: ["#FF9A5C", 0.3], night: ["#1B2A5C", 0.5] }[time];
+  return (
+    <g pointerEvents="none" aria-hidden="true">
+      <rect width={SCENE.width} height={SCENE.height} fill={wash[0] as string} opacity={wash[1] as number} style={{ mixBlendMode: time === "night" ? "multiply" : "soft-light" }} />
+      {time === "morning" && (
+        <g filter="url(#soft)" style={{ mixBlendMode: "screen" }}>
+          {[0, 1, 2, 3].map((i) => (
+            <polygon key={i} className="g-ray" style={{ animationDelay: `${i * 1.3}s` }} fill="url(#ray)" opacity="0.4"
+              points={`${130 + i * 60},0 ${170 + i * 60},0 ${520 + i * 150},${SCENE.height} ${380 + i * 150},${SCENE.height}`} />
+          ))}
+          <rect y="430" width={SCENE.width} height="200" fill="url(#mist)" />
+        </g>
+      )}
+      {time === "dusk" && <circle cx="300" cy="300" r="300" fill="url(#sun-glow)" opacity="0.55" style={{ mixBlendMode: "screen" }} />}
+      {time === "night" && (
+        <>
+          <circle cx="930" cy="96" r="46" fill="url(#sun-glow)" opacity="0.7" />
+          <circle cx="930" cy="96" r="20" fill="#F3EED9" opacity="0.95" />
+          {Array.from({ length: 36 }, (_, i) => (
+            <circle key={i} className="g-twinkle" style={{ animationDelay: `${(i % 7) * 0.5}s` }} cx={(i * 263) % 1200} cy={10 + ((i * 97) % 230)} r={i % 5 === 0 ? 1.6 : 0.9} fill="#FFF8E0" />
+          ))}
+          {Array.from({ length: 12 }, (_, i) => (
+            <circle key={i} className="g-twinkle" style={{ animationDelay: `${(i % 5) * 0.7}s` }} cx={90 + ((i * 331) % 1020)} cy={400 + ((i * 53) % 260)} r="3" fill="#FFF1A8" opacity="0.85" />
+          ))}
+        </>
+      )}
+    </g>
+  );
+}
+
 const SUN: Record<TimeOfDay, [number, number, number]> = {
   morning: [250, 170, 46],
   day: [990, 96, 40],
@@ -97,7 +130,7 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
     ...placeItems(garden.plants, painted ? PAINTED_PLANTS : PLANT_SLOTS).map((p) => ({ ...p, kind: "plant" as const })),
     ...placeItems(garden.trees, painted ? PAINTED_TREES : TREE_SLOTS).map((p) => ({ ...p, kind: "tree" as const })),
     ...(lush && !painted ? lushSpots().map((s, i) => ({ ...s, kind: "wild" as const, i })) : []),
-    ...(painted ? [] : flowerMassSpots()).map((s, i) => ({ ...s, kind: "mass" as const, i })),
+    ...(painted ? [] : bloomedSpots(flowerMassSpots(), garden.soil)).map((s, i) => ({ ...s, kind: "mass" as const, i })),
   ].sort((a, b) => a.y - b.y);
 
   const greenhouse = painted ? { x: 1065, y: 396 } : GREENHOUSE;
@@ -350,6 +383,7 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
           )}
         </>
       )}
+      {painted && <TimeLight time={time} />}
 
       {/* 온실과 씨앗 */}
       {painted && !scenery && <PaintedWater night={night} />}

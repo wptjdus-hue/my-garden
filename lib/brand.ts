@@ -145,6 +145,12 @@ export const SECRET_COPY = {
   noPeriod: "이 시기에 심은 기록이 없어요.",
   none: "이 시기에 고른 감정이 없어요.",
   types: { emotion: "감정", memory: "기억", dream: "꿈" },
+  written: "내가 적은 글",
+  writtenEmpty: "아직 적은 글이 없어요.",
+  more: "더 보기",
+  read: "편지처럼 읽기",
+  back: "목록으로",
+  letter: "그날의 나에게서 온 편지",
 } as const;
 
 export const WELCOME_COPY = {
@@ -165,4 +171,12 @@ export const GARDEN_STYLE_COPY = {
 export const FOUNTAIN_VIEW_COPY = {
   title: "분수에 비친 정원",
   back: "정원으로 돌아가기",
+} as const;
+
+export const WATER_COPY = {
+  give: "물 주기",
+  done: "오늘은 물을 줬어요. 내일 또 만나요.",
+  thanks: "물을 먹고 조금 더 자랐어요.",
+  error: "물 준 기록을 저장하지 못했어요.",
+  times: (count: number) => `지금까지 ${count}번 물을 줬어요.`,
 } as const;

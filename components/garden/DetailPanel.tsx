@@ -1,4 +1,5 @@
 // 정원에서 고른 꽃·나무·씨앗의 이야기를 보여 주는 카드.
+import { WATER_COPY } from "@/lib/brand";
 import { emotionOf } from "@/lib/emotions";
 import { daysSince, formatKoreanDate, growthStage, STAGE_LABELS, type Garden } from "@/lib/garden";
 import { LANDS } from "@/lib/palette";
@@ -54,7 +55,9 @@ function Thumb({ children, viewBox }: { children: React.ReactNode; viewBox: stri
   );
 }
 
-export function DetailPanel({ garden, pick, now }: { garden: Garden; pick: Pick | null; now: Date }) {
+export interface WaterControl { can: (id: string) => boolean; times: (id: string) => number; give: (id: string) => void; note: string | null }
+
+export function DetailPanel({ garden, pick, now, water }: { garden: Garden; pick: Pick | null; now: Date; water?: WaterControl }) {
   if (!pick) {
     return (
       <div className="paper-card p-6 text-sm text-ink-soft">
@@ -98,6 +101,18 @@ export function DetailPanel({ garden, pick, now }: { garden: Garden; pick: Pick 
             ))}
           </ol>
         </div>
+
+        {water && (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button type="button" disabled={!water.can(p.id)} onClick={() => water.give(p.id)}
+              className="rounded-full bg-olive-deep px-4 py-2 text-sm text-paper disabled:cursor-default disabled:bg-beige disabled:text-ink-soft">
+              💧 {WATER_COPY.give}
+            </button>
+            <span role="status" className="text-xs text-ink-soft">
+              {water.can(p.id) ? (water.times(p.id) > 0 ? WATER_COPY.times(water.times(p.id)) : "") : water.note && water.times(p.id) > 0 ? `${water.note}` : WATER_COPY.done}
+            </span>
+          </div>
+        )}
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-beige/80 pt-4 text-xs text-ink-soft">
           <span>

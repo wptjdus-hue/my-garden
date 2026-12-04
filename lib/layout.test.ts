@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { depthScale, flowerMassSpots, isOpenGround, lushSpots, placeItems, PLANT_SLOTS, SCENE, TREE_SLOTS } from "./layout";
+import { bloomedSpots, depthScale, FULL_SOIL, flowerMassSpots, isOpenGround, lushSpots, placeItems, PLANT_SLOTS, SCENE, TREE_SLOTS } from "./layout";
 import { dim, landFor, LANDS } from "./palette";
 import { EMOTION_KEYS, EMOTIONS } from "./emotions";
 
@@ -91,5 +91,17 @@ describe("정원 뼈대 피하기", () => {
   it("같은 입력이면 같은 자리", () => {
     expect(lushSpots()).toEqual(lushSpots());
     expect(flowerMassSpots()).toEqual(flowerMassSpots());
+  });
+});
+
+describe("bloomedSpots", () => {
+  const spots = Array.from({ length: 40 }, (_, v) => ({ v }));
+  it("활동이 없으면 비어 있고 쌓일수록 늘며 가득 차면 전부 보인다", () => {
+    expect(bloomedSpots(spots, 0)).toHaveLength(0);
+    expect(bloomedSpots(spots, 1).length).toBeGreaterThan(0);
+    expect(bloomedSpots(spots, 6).length).toBeGreaterThan(bloomedSpots(spots, 1).length);
+    expect(bloomedSpots(spots, FULL_SOIL)).toHaveLength(40);
+    const few = bloomedSpots(spots, 3).map((s) => s.v);
+    expect(bloomedSpots(spots, 9).map((s) => s.v)).toEqual(expect.arrayContaining(few));
   });
 });

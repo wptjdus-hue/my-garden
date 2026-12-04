@@ -113,3 +113,11 @@ export function flowerMassSpots(): MassSpot[] {
   for (let x = 30; x < 1200; x += 70) raw.push({ x, y: 398 + ((x * 7) % 9) });
   return raw.filter((s) => isOpenGround(s.x, s.y)).map((s, v) => ({ ...s, v }));
 }
+
+// 활동(기록·물 주기)이 쌓인 만큼만 꽃 무더기를 보여 준다. 처음엔 비어 있고 흩어진 순서로 채워진다.
+export const FULL_SOIL = 24;
+export function bloomedSpots<T extends { v: number }>(spots: T[], soil: number): T[] {
+  const count = Math.min(spots.length, Math.ceil((spots.length * Math.max(0, soil)) / FULL_SOIL));
+  const order = [...spots].sort((a, b) => ((a.v * 37) % 101) - ((b.v * 37) % 101) || a.v - b.v);
+  return order.slice(0, count);
+}

@@ -86,8 +86,10 @@ function Bouquet() {
   );
 }
 
-export function FluffyPortrait({ animal, fur, bouquet = true }: { animal: Animal; fur: string; bouquet?: boolean }) {
+export function FluffyPortrait({ animal, fur: furChoice, bouquet = true }: { animal: Animal; fur: string; bouquet?: boolean }) {
   const id = useId();
+  // 토끼는 참고 그림처럼 눈처럼 하얀 털로 보여 준다.
+  const fur = animal === "rabbit" ? mix(furChoice, "#FFFFFF", 0.6) : furChoice;
   const belly = mix(fur, "#FFF6E8", 0.7);
   const dark = animal === "panda" ? "#4A3B35" : fur;
   const eye = "#3F312C";
@@ -112,10 +114,10 @@ export function FluffyPortrait({ animal, fur, bouquet = true }: { animal: Animal
       <g filter={`url(#${id}-fuzz)`}>
         {animal === "rabbit" ? (
           <>
-            <ellipse cx="-33" cy="-62" rx="9.5" ry="22" fill={fur} transform="rotate(16 -33 -62)" />
-            <ellipse cx="-33" cy="-60" rx="4.8" ry="14" fill="#F2B4A8" transform="rotate(16 -33 -60)" />
-            <ellipse cx="17" cy="-94" rx="9" ry="21" fill={fur} transform="rotate(10 17 -94)" />
-            <ellipse cx="17" cy="-93" rx="4.4" ry="14" fill="#F2B4A8" transform="rotate(10 17 -93)" />
+            <ellipse cx="-41" cy="-46" rx="10.5" ry="23" fill={fur} transform="rotate(10 -41 -46)" />
+            <ellipse cx="-42" cy="-42" rx="5" ry="14" fill="#F6C9C0" opacity="0.8" transform="rotate(10 -42 -42)" />
+            <ellipse cx="41" cy="-46" rx="10.5" ry="23" fill={fur} transform="rotate(-10 41 -46)" />
+            <ellipse cx="42" cy="-42" rx="5" ry="14" fill="#F6C9C0" opacity="0.8" transform="rotate(-10 42 -42)" />
           </>
         ) : (
           <g stroke="none"><Ears animal={animal} fur={fur} /></g>
@@ -143,18 +145,18 @@ export function FluffyPortrait({ animal, fur, bouquet = true }: { animal: Animal
         </>
       )}
       {animal === "fox" && <path d="M-35-54q12 5 20 5 15 8 15 8t15-8q8 0 20-5-5 24-35 28-30-4-35-28Z" fill="#FFF3E4" opacity="0.95" />}
-      <ellipse cx="-14" cy="-59" rx="2.6" ry="3.6" fill={eye} />
-      <ellipse cx="14" cy="-59" rx="2.6" ry="3.6" fill={eye} />
-      <circle cx="-13" cy="-60.4" r="0.9" fill="#FFFFFF" />
-      <circle cx="15" cy="-60.4" r="0.9" fill="#FFFFFF" />
-      <ellipse cx="-25" cy="-50" rx="9" ry="5.5" fill="#F5A38F" opacity="0.62" />
-      <ellipse cx="25" cy="-50" rx="9" ry="5.5" fill="#F5A38F" opacity="0.62" />
-      <ellipse cx="0" cy="-53.5" rx="2.6" ry="1.9" fill={animal === "fox" ? eye : "#C98B84"} />
-      <path d="M0-51.6v2.6m0 0q-2.6 2.4-5 0m5 0q2.6 2.4 5 0" fill="none" stroke="#A8736B" strokeWidth="0.9" strokeLinecap="round" />
-      {bouquet && <Bouquet />}
+      <ellipse cx="-10.5" cy="-54" rx="1.9" ry="2.5" fill={eye} />
+      <ellipse cx="10.5" cy="-54" rx="1.9" ry="2.5" fill={eye} />
+      <circle cx="-10" cy="-54.9" r="0.6" fill="#FFFFFF" />
+      <circle cx="11" cy="-54.9" r="0.6" fill="#FFFFFF" />
+      <ellipse cx="-23" cy="-47" rx="10.5" ry="6.5" fill="#F59A8C" opacity="0.7" />
+      <ellipse cx="23" cy="-47" rx="10.5" ry="6.5" fill="#F59A8C" opacity="0.7" />
+      <ellipse cx="0" cy="-49.5" rx="2.2" ry="1.6" fill={animal === "fox" ? eye : "#C98B84"} />
+      <path d="M0-48v2m0 0q-2.2 2-4.2 0m4.2 0q2.2 2 4.2 0" fill="none" stroke="#A8736B" strokeWidth="0.8" strokeLinecap="round" />
+      {bouquet && <g transform="translate(-27 17)"><Bouquet /></g>}
       <g filter={`url(#${id}-fuzz)`}>
-        <ellipse cx="33" cy="-20" rx="9" ry="12" fill={dark} transform="rotate(-24 33 -20)" />
-        <ellipse cx="9" cy="-18" rx="8" ry="11" fill={dark} transform="rotate(30 9 -18)" />
+        <ellipse cx="22" cy="-22" rx="7.5" ry="9.5" fill={animal === "panda" ? dark : fur} transform="rotate(-30 22 -22)" />
+        <ellipse cx="-22" cy="-22" rx="7.5" ry="9.5" fill={animal === "panda" ? dark : fur} transform="rotate(30 -22 -22)" />
       </g>
     </g>
   );

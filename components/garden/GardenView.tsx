@@ -18,6 +18,11 @@ import { SAMPLE_NOW } from "@/lib/sample-garden";
 import { useGardenPreference } from "@/hooks/useGardenPreference";
 import { useAvatarChoice } from "@/hooks/useAvatarChoice";
 import { useWelcome } from "@/hooks/useWelcome";
+import { useWatering } from "@/hooks/useWatering";
+import { canWater, totalWaterings } from "@/lib/watering";
+import { playGardenSound } from "@/lib/garden-sound";
+import { useSoundSetting } from "@/hooks/useSoundSetting";
+import { WATER_COPY } from "@/lib/brand";
 import { WelcomeChoice } from "./WelcomeChoice";
 import { gardenStyle, VISIT_STYLES } from "@/lib/visit-gardens";
 import { useGardenClock } from "@/hooks/useGardenClock";
@@ -55,8 +60,17 @@ function Segmented<T extends string>({ label, value, options, names, onChange }:
   );
 }
 
-export function GardenView({ garden, initialPick, gardenerName, entries }: { garden: Garden; initialPick?: Pick; gardenerName: string | null; entries: JournalEntry[] }) {
+export function GardenView({ garden: base, initialPick, gardenerName, entries }: { garden: Garden; initialPick?: Pick; gardenerName: string | null; entries: JournalEntry[] }) {
   const clock = useGardenClock();
+  const watering = useWatering();
+  const sound = useSoundSetting();
+  const [waterNote, setWaterNote] = useState<string | null>(null);
+  // 물 준 횟수는 돌봄(tendCount)과 토양에 더해 보여 준다.
+  const garden: Garden = {
+    ...base,
+    soil: base.soil + totalWaterings(watering.water),
+    plants: base.plants.map((p) => ({ ...p, tendCount: p.tendCount + (watering.water[p.id]?.count ?? 0) })),
+  };
   const now = clock ?? new Date(SAMPLE_NOW);
   const [pick, setPick] = useState<Pick | null>(() => initialPick ?? latestPlant(garden));
   const preference = useGardenPreference("style", gardenStyle);
@@ -68,6 +82,12 @@ export function GardenView({ garden, initialPick, gardenerName, entries }: { gar
   const [timePick, setTimePick] = useState<TimeOfDay | null>(null);
   const season = seasonPick ?? seasonOf(now);
   const time = timePick ?? timeOfDay(now.getHours());
+
+  function waterPick(id: string) {
+    if (!watering.give(id, now)) { setWaterNote(WATER_COPY.error); return; }
+    setWaterNote(WATER_COPY.thanks);
+    if (sound.on) playGardenSound("water");
+  }
 
   function chooseStyle(value: string) {
     setStyleError(!preference.choose(gardenStyle(value)));
@@ -136,7 +156,7 @@ export function GardenView({ garden, initialPick, gardenerName, entries }: { gar
 
         {/* 옆 칸: 고른 것의 이야기 + 정원 요약 */}
         <aside className="flex flex-col gap-4">
-          <DetailPanel garden={garden} pick={pick} now={now} />
+          <DetailPanel garden={garden} pick={pick} now={now} water={{ can: (id) => watering.ready && canWater(watering.water, id, now), times: (id) => watering.water[id]?.count ?? 0, give: waterPick, note: waterNote }} />
           <div className="paper-card p-5">
             <h2 className="font-serif text-lg text-ink">정원의 모습</h2>
             <p className="mt-1 text-xs text-ink-faint">누구와도 겨루지 않아요. 그저 자란 만큼.</p>

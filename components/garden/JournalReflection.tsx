@@ -8,7 +8,7 @@ import { formatKoreanDate } from "@/lib/garden";
 import { journalInsights } from "@/lib/journal-insights";
 import type { JournalEntry } from "@/lib/journal";
 
-export function JournalReflection({ entries, now }: { entries: JournalEntry[]; now: Date }) {
+export function JournalReflection({ entries, now, onRead }: { entries: JournalEntry[]; now: Date; onRead: (entry: JournalEntry) => void }) {
   const [period, setPeriod] = useState<ReflectionPeriod>("all");
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<{ question: string; result: ReturnType<typeof fountainReply> }[]>([]);
@@ -59,10 +59,10 @@ export function JournalReflection({ entries, now }: { entries: JournalEntry[]; n
               </p>
               <h3 className="mt-4 font-serif text-lg">{chest.recent}</h3>
               {summary.examples.map((entry) => (
-                <details key={entry.id} className="mt-2 rounded-lg bg-cream p-2 text-sm">
-                  <summary className="cursor-pointer">{chest.types[entry.kind]} · {formatKoreanDate(entry.planted_at)}</summary>
-                  <p className="mt-2 whitespace-pre-wrap break-words">{entry.answer}</p>
-                </details>
+                <button key={entry.id} type="button" onClick={() => onRead(entry)}
+                  className="mt-2 block w-full rounded-lg bg-cream p-2 text-left text-sm hover:bg-linen">
+                  {chest.types[entry.kind]} · {formatKoreanDate(entry.planted_at)} <span className="text-olive-deep underline">{chest.read}</span>
+                </button>
               ))}
               {summary.examples.length > 1 && <p className="mt-3 font-serif text-sm text-ink-soft">{chest.together}</p>}
             </div>
