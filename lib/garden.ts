@@ -1,9 +1,9 @@
 // 정원 데이터의 모양과, 화면 없이 테스트할 수 있는 계산을 모은다.
-import type { EmotionKey } from "./emotions";
+import type { EmotionId } from "./emotions";
 
 export interface Plant {
   id: string;
-  emotion: EmotionKey;
+  emotion: EmotionId;
   note: string; // 그날의 감정 기록
   plantedAt: string; // ISO 날짜
   tendCount: number; // 다시 들여다보고 덧붙인 횟수 (물 주기)

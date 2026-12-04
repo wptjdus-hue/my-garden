@@ -14,7 +14,7 @@ import { Watercolor } from "./Watercolor";
 // 정원 한 장면을 그린다: 하늘 → 언덕 → 들판 → 온실·오솔길·연못 → 나무와 꽃 → 날리는 빛.
 // 그림만 맡고, 무엇을 골랐는지는 부모(GardenView)가 가진다.
 import type { KeyboardEvent, ReactNode } from "react";
-import { EMOTIONS, EMOTION_KEYS } from "@/lib/emotions";
+import { EMOTION_KEYS, emotionOf } from "@/lib/emotions";
 import { growthStage, type Garden, type Season, type TimeOfDay } from "@/lib/garden";
 import { flowerMassSpots, FOUNTAIN, GREENHOUSE, TRELLIS, lushSpots, placeItems, PLANT_SLOTS, SCENE, TREE_SLOTS, depthScale } from "@/lib/layout";
 import { landFor, SKIES } from "@/lib/palette";
@@ -409,7 +409,7 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
           }
           const plant = garden.plants.find((p) => p.id === t.item.id)!;
           const stage = growthStage(plant, now);
-          const e = EMOTIONS[plant.emotion];
+          const e = emotionOf(plant.emotion);
           return (
             <g key={plant.id} transform={`translate(${t.x} ${t.y}) scale(${t.scale * 1.2})`}>
               {pickable(

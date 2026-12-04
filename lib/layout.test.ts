@@ -61,7 +61,7 @@ describe("palette", () => {
 
 describe("emotions", () => {
   it("여덟 감정 모두 식물과 색을 가진다", () => {
-    expect(EMOTION_KEYS).toHaveLength(8);
+    expect(EMOTION_KEYS).toHaveLength(14);
     for (const k of EMOTION_KEYS) {
       expect(EMOTIONS[k].plant).toBeTruthy();
       expect(EMOTIONS[k].petal).toMatch(/^#[0-9A-F]{6}$/i);

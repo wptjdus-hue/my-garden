@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { CLOSEUP_COPY as copy } from "@/lib/brand";
-import { EMOTIONS, type EmotionKey } from "@/lib/emotions";
+import { emotionOf, type EmotionKey } from "@/lib/emotions";
 import { formatKoreanDate, growthStage, STAGE_LABELS, type Garden } from "@/lib/garden";
 import { PrivacyChip } from "./DetailPanel";
+import { PlantThumb } from "./PlantArt";
 import type { Pick } from "./GardenScene";
 
 // 사진 모음의 한 칸만 정사각형으로 보여 준다.
-const PORTRAIT: Record<EmotionKey | "tree", string> = {
+const PORTRAIT: Partial<Record<EmotionKey | "tree", string>> = {
   joy: "0% 0%",
   calm: "50% 0%",
   flutter: "100% 0%",
@@ -24,7 +25,7 @@ function detailFor(garden: Garden, pick: Pick, now: Date) {
   if (pick.kind === "plant") {
     const plant = garden.plants.find(({ id }) => id === pick.id);
     if (!plant) return null;
-    const emotion = EMOTIONS[plant.emotion];
+    const emotion = emotionOf(plant.emotion);
     return {
       name: emotion.plant,
       category: emotion.label,
@@ -32,7 +33,8 @@ function detailFor(garden: Garden, pick: Pick, now: Date) {
       detail: `${copy.growing} ${STAGE_LABELS[growthStage(plant, now)]}`,
       planted: plant.plantedAt,
       isPublic: plant.isPublic,
-      position: PORTRAIT[plant.emotion],
+      position: PORTRAIT[plant.emotion as EmotionKey],
+      art: { emotion: plant.emotion, stage: growthStage(plant, now) },
     };
   }
   if (pick.kind === "tree") {
@@ -46,6 +48,7 @@ function detailFor(garden: Garden, pick: Pick, now: Date) {
       planted: tree.plantedAt,
       isPublic: tree.isPublic,
       position: PORTRAIT.tree,
+      art: null,
     };
   }
   return null;
@@ -78,8 +81,16 @@ export function PlantCloseup({ garden, pick, now, onClose }: { garden: Garden; p
     >
       <div className="grid sm:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
         <figure className="relative m-0 min-w-0 self-start">
-          <div role="img" aria-label={`${detail.name} · ${copy.reference}`} className="aspect-square bg-linen bg-no-repeat" style={portraitStyle} />
-          <figcaption className="absolute inset-x-0 bottom-0 bg-paper/90 px-4 py-2 text-xs text-ink-soft">{copy.reference}</figcaption>
+          {detail.position || !detail.art ? (
+            <>
+              <div role="img" aria-label={`${detail.name} · ${copy.reference}`} className="aspect-square bg-linen bg-no-repeat" style={portraitStyle} />
+              <figcaption className="absolute inset-x-0 bottom-0 bg-paper/90 px-4 py-2 text-xs text-ink-soft">{copy.reference}</figcaption>
+            </>
+          ) : (
+            <div role="img" aria-label={detail.name} className="grid aspect-square place-items-end justify-center bg-gradient-to-b from-[#F7F0E1] to-[#E6E3CF] pb-6">
+              <PlantThumb emotion={detail.art.emotion} stage={detail.art.stage} size={240} />
+            </div>
+          )}
         </figure>
         <div className="min-w-0 p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">

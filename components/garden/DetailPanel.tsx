@@ -1,5 +1,5 @@
 // 정원에서 고른 꽃·나무·씨앗의 이야기를 보여 주는 카드.
-import { EMOTIONS } from "@/lib/emotions";
+import { emotionOf } from "@/lib/emotions";
 import { daysSince, formatKoreanDate, growthStage, STAGE_LABELS, type Garden } from "@/lib/garden";
 import { LANDS } from "@/lib/palette";
 import { PlantThumb } from "./PlantArt";
@@ -66,7 +66,7 @@ export function DetailPanel({ garden, pick, now }: { garden: Garden; pick: Pick 
   if (pick.kind === "plant") {
     const p = garden.plants.find((x) => x.id === pick.id);
     if (!p) return null;
-    const e = EMOTIONS[p.emotion];
+    const e = emotionOf(p.emotion);
     const stage = growthStage(p, now);
     return (
       <article className="paper-card p-5 sm:p-6" aria-live="polite">

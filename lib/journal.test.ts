@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeEntry, withJournal } from "./journal";
+import { emotionOf, isEmotionId, makeCustomEmotion } from "./emotions";
 import type { Garden } from "./garden";
 
 const empty: Garden = { name: "정원", gardener: "", soil: 0, isPublic: false, plants: [], trees: [], seeds: [] };
@@ -23,5 +24,31 @@ describe("마음 심기", () => {
     expect(garden.seeds).toMatchObject([{ dream: "그림 그리기", isPublic: false }]);
     expect(garden.soil).toBe(3);
     expect(empty.plants).toHaveLength(0);
+  });
+});
+
+describe("이름 붙인 새 감정", () => {
+  it("이름과 무작위 숫자로 새 식물 감정을 만들고, 같은 id 는 늘 같은 식물이 된다", () => {
+    const id = makeCustomEmotion("  말랑함 ", 1234)!;
+    expect(id).toBe("custom:1234:말랑함");
+    expect(isEmotionId(id)).toBe(true);
+    expect(emotionOf(id)).toEqual(emotionOf(id));
+    expect(emotionOf(id).label).toBe("말랑함");
+    expect(emotionOf(id).bloom).toBeDefined();
+    expect(emotionOf("custom:1:다름").petal).not.toBe(emotionOf("custom:2:다름").petal);
+  });
+
+  it("이미 이름이 있는 감정이나 빈 이름·잘못된 값은 새 감정으로 만들지 않는다", () => {
+    expect(makeCustomEmotion("기쁨", 1)).toBeNull();
+    expect(makeCustomEmotion("   ", 1)).toBeNull();
+    expect(makeCustomEmotion("가나다", -1)).toBeNull();
+    expect(isEmotionId("custom:x:이름")).toBe(false);
+    expect(isEmotionId("nope")).toBe(false);
+  });
+
+  it("감정 꽃으로 심으면 정원에 새 식물이 생긴다", () => {
+    const id = makeCustomEmotion("울적한 설렘", 77)!;
+    const entry = makeEntry("emotion", "비 오는 날 기대됨", id, "9", now)!;
+    expect(withJournal(empty, [entry]).plants[0].emotion).toBe(id);
   });
 });

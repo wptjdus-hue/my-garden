@@ -2,7 +2,7 @@ import { Watercolor } from "./Watercolor";
 // 감정마다 다른 식물을 SVG 로 그린다. (0,0) 이 땅에 닿는 점이고 위쪽이 음수 y.
 // 단계(0 새싹 → 3 만개)에 따라 키와 꽃의 수가 달라진다.
 import type { ReactNode } from "react";
-import { EMOTIONS, EMOTION_KEYS, type EmotionKey } from "@/lib/emotions";
+import { EMOTIONS, EMOTION_KEYS, emotionOf, type Bloom, type EmotionId, type EmotionKey } from "@/lib/emotions";
 import type { GrowthStage } from "@/lib/garden";
 
 const STEM = "#6F8A58";
@@ -407,6 +407,80 @@ function Poppy({ s }: { s: GrowthStage }) {
   );
 }
 
+// ── 새로 생긴 감정의 식물: 꽃 모양(bloom)과 색만 달라지는 공통 그림 ──
+type Colors = { petal: string; petalDeep: string; heart: string };
+
+function GenericBloom({ s, bloom, c }: { s: GrowthStage; bloom: Bloom; c: Colors }) {
+  const h = HEIGHT[s];
+  const n = bloom.petals;
+  const leaves = [-160, -130, -50, -20];
+  if (bloom.form === "spike") {
+    const buds = s + 2;
+    return (
+      <g>
+        {leaves.map((a, i) => <Leaf key={i} a={a} len={13} w={5} />)}
+        <Stem h={h} bend={3} w={1.8} />
+        {Array.from({ length: buds * 2 }, (_, i) => {
+          const y = -h * (0.35 + (0.65 * Math.floor(i / 2)) / buds);
+          const side = i % 2 ? 1 : -1;
+          return <ellipse key={i} cx={r2(side * (4 + (i % 3)) + 1.5)} cy={r2(y)} rx="3.2" ry="4.6" fill={i % 3 ? c.petal : c.petalDeep} transform={`rotate(${side * 18} ${r2(side * 5)} ${r2(y)})`} />;
+        })}
+        <circle cx="3" cy={-h - 2} r="3.4" fill={c.petal} />
+        <circle cx="3" cy={-h - 2} r="1.4" fill={c.heart} />
+      </g>
+    );
+  }
+  const heads = s === 1 ? [[0, 1]] : s === 2 ? [[-6, 0.9], [7, 0.75]] : [[-10, 0.82], [0, 1], [10, 0.7]];
+  return (
+    <g>
+      {leaves.map((a, i) => <Leaf key={i} a={a} len={13} w={5} />)}
+      {heads.map(([dx, k], i) => {
+        const hh = h * k;
+        const sc = 0.75 + k * 0.35;
+        return (
+          <g key={i}>
+            <path d={`M0 0 Q ${dx * 0.4} ${-hh * 0.6} ${dx} ${-hh}`} stroke={STEM} strokeWidth="1.5" fill="none" />
+            <g transform={`translate(${dx} ${-hh}) rotate(${dx}) scale(${r2(sc)})`}>
+              {s === 1 ? (
+                <circle r="3.4" fill="#9BB07C" stroke={c.petalDeep} strokeWidth="1.2" />
+              ) : bloom.form === "bell" ? (
+                <g>
+                  {[-1, 0, 1].map((j) => (
+                    <g key={j} transform={`translate(${j * 6} ${Math.abs(j) * 3}) rotate(${j * 22})`}>
+                      <path d="M0 0 q-5 1 -5 8 q0 5 5 5 q5 0 5 -5 q0 -7 -5 -8Z" fill={c.petal} stroke={c.petalDeep} strokeWidth="0.8" />
+                      <ellipse cy="12" rx="2.6" ry="1.4" fill={c.heart} />
+                    </g>
+                  ))}
+                </g>
+              ) : bloom.form === "pom" ? (
+                <g>
+                  {[[0, 0, 6.5], [-5.5, 2, 5], [5.5, 2, 5], [-3, -5, 4.6], [3.5, -5, 4.6], [0, 5.5, 4.8]].map(([x, y, r], j) => (
+                    <circle key={j} cx={x} cy={y} r={r} fill={j % 2 ? c.petal : c.petalDeep} opacity="0.95" />
+                  ))}
+                  <circle r="2.4" fill={c.heart} />
+                </g>
+              ) : bloom.form === "cup" ? (
+                <g>
+                  <Ring n={n} r={6.5} rx={4.4} ry={6.2} fill={c.petalDeep} rot={10} />
+                  <Ring n={n} r={4.6} rx={3.8} ry={5.2} fill={c.petal} />
+                  <Ring n={Math.max(4, n - 3)} r={2.4} rx={2.4} ry={3.4} fill={c.heart} rot={20} opacity={0.9} />
+                </g>
+              ) : (
+                <>
+                  <Ring n={n} r={6} rx={2.2} ry={5.6} fill={c.petalDeep} rot={12} />
+                  <Ring n={n} r={6} rx={2.2} ry={5.8} fill={c.petal} />
+                  <circle r="3.4" fill={c.heart} />
+                  <circle r="1.4" cx="-0.7" cy="-0.7" fill="#FFFFFF" opacity="0.7" />
+                </>
+              )}
+            </g>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 const ART: Record<EmotionKey, (p: { s: GrowthStage }) => ReactNode> = {
   joy: Sunflower,
   calm: Lavender,
@@ -416,22 +490,29 @@ const ART: Record<EmotionKey, (p: { s: GrowthStage }) => ReactNode> = {
   sadness: Bluebell,
   anxiety: Fern,
   anger: Poppy,
+  lonely: ({ s }) => <GenericBloom s={s} bloom={EMOTIONS.lonely.bloom!} c={EMOTIONS.lonely} />,
+  tired: ({ s }) => <GenericBloom s={s} bloom={EMOTIONS.tired.bloom!} c={EMOTIONS.tired} />,
+  proud: ({ s }) => <GenericBloom s={s} bloom={EMOTIONS.proud.bloom!} c={EMOTIONS.proud} />,
+  relief: ({ s }) => <GenericBloom s={s} bloom={EMOTIONS.relief.bloom!} c={EMOTIONS.relief} />,
+  lost: ({ s }) => <GenericBloom s={s} bloom={EMOTIONS.lost.bloom!} c={EMOTIONS.lost} />,
+  curious: ({ s }) => <GenericBloom s={s} bloom={EMOTIONS.curious.bloom!} c={EMOTIONS.curious} />,
 };
 
-export function PlantArt({ emotion, stage, swayDelay = 0 }: { emotion: EmotionKey; stage: GrowthStage; swayDelay?: number }) {
-  const Art = ART[emotion];
+export function PlantArt({ emotion, stage, swayDelay = 0 }: { emotion: EmotionId; stage: GrowthStage; swayDelay?: number }) {
+  const look = emotionOf(emotion);
+  const Art = Object.hasOwn(ART, emotion) ? ART[emotion as EmotionKey] : null;
   return (
     <g>
       <ellipse cx="0" cy="1" rx="20" ry="4" fill="#3E4227" opacity="0.16" />
       <g className="g-sway" style={{ animationDelay: `${-swayDelay}s` }}>
-        {stage === 0 ? <Sprout tint={EMOTIONS[emotion].petal} /> : <Art s={stage} />}
+        {stage === 0 ? <Sprout tint={look.petal} /> : Art ? <Art s={stage} /> : <GenericBloom s={stage} bloom={look.bloom!} c={look} />}
       </g>
     </g>
   );
 }
 
 // 카드·도감에 넣는 작은 그림
-export function PlantThumb({ emotion, stage, size = 72 }: { emotion: EmotionKey; stage: GrowthStage; size?: number }) {
+export function PlantThumb({ emotion, stage, size = 72 }: { emotion: EmotionId; stage: GrowthStage; size?: number }) {
   return (
     <svg viewBox="-40 -125 80 135" width={size} height={(size * 135) / 80} aria-hidden="true">
       <defs>

@@ -2,7 +2,7 @@
 
 import { GardenTransitionLink } from "./GardenTransitionLink";
 import { useRef, useState, type FormEvent } from "react";
-import { EMOTIONS, EMOTION_KEYS, type EmotionKey } from "@/lib/emotions";
+import { CUSTOM_NAME_LIMIT, EMOTIONS, EMOTION_KEYS, cleanEmotionName, emotionOf, makeCustomEmotion, type EmotionId } from "@/lib/emotions";
 import { ANSWER_LIMIT, makeEntry } from "@/lib/journal";
 import { PROMPTS, RECORD_COPY as copy } from "@/lib/journal-prompts";
 import { saveJournal } from "@/lib/journal-store";
@@ -13,19 +13,23 @@ const action = "inline-flex rounded-full bg-olive-deep px-5 py-2.5 text-sm text-
 export function JournalForm() {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
-  const [emotion, setEmotion] = useState<EmotionKey | null>(null);
+  const [emotion, setEmotion] = useState<EmotionId | null>(null);
+  const [newName, setNewName] = useState("");
   const [status, setStatus] = useState<"editing" | "saving" | "saved">("editing");
   const [error, setError] = useState("");
   const pending = useRef(false);
   const attempt = useRef<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const prompt = PROMPTS[index];
+  const [savedEmotion, setSavedEmotion] = useState<{ label: string; plant: string } | null>(null);
 
   function next() {
     setIndex((index + 1) % PROMPTS.length);
     setAnswer("");
     setEmotion(null);
+    setNewName("");
     attempt.current = null;
+    setSavedEmotion(null);
     setError("");
     setStatus("editing");
     heading.current?.focus();
@@ -34,7 +38,11 @@ export function JournalForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending.current || status === "saved") return;
-    const entry = makeEntry(prompt.kind, answer, emotion, attempt.current ?? crypto.randomUUID(), new Date());
+    // 이름을 적었으면 새 감정으로 심는다. 심을 때 무작위로 정한 숫자가 식물 모양과 색이 된다.
+    const named = cleanEmotionName(newName);
+    const builtIn = Object.values(EMOTIONS).find(({ label }) => label === named);
+    const chosen = named ? (builtIn?.key ?? makeCustomEmotion(named, Math.floor(Math.random() * 999_999_999))) : emotion;
+    const entry = makeEntry(prompt.kind, answer, chosen, attempt.current ?? crypto.randomUUID(), new Date());
     if (!entry) {
       setError(copy.invalid);
       return;
@@ -46,6 +54,7 @@ export function JournalForm() {
     setError("");
     try {
       await saveJournal(entry);
+      if (entry.kind === "emotion") { const e = emotionOf(entry.emotion); setSavedEmotion({ label: e.label, plant: e.plant }); }
       setStatus("saved");
     } catch {
       setError(copy.saveError);
@@ -64,7 +73,7 @@ export function JournalForm() {
         {status === "saved" ? (
           <div>
             <h2 className="font-serif text-2xl" role="status">{copy.saved}</h2>
-            <p className="mt-2 text-sm text-ink-soft">{prompt.kind === "emotion" && emotion ? EMOTIONS[emotion].plant : copy.category[prompt.kind]}</p>
+            <p className="mt-2 text-sm text-ink-soft">{prompt.kind === "emotion" && savedEmotion ? `${savedEmotion.label} · ${savedEmotion.plant}` : copy.category[prompt.kind]}</p>
             <div className="mt-5 flex flex-wrap items-center gap-4">
               <GardenTransitionLink className={action} href="/garden">{copy.garden}</GardenTransitionLink>
               <button type="button" onClick={next} className="text-sm text-olive-deep underline">{copy.continue}</button>
@@ -84,11 +93,17 @@ export function JournalForm() {
                 <div className="mt-2 flex flex-wrap gap-2">
                   {EMOTION_KEYS.map((key) => (
                     <label key={key} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-beige px-3 py-1.5 text-sm has-checked:bg-linen">
-                      <input type="radio" name="emotion" checked={emotion === key} onChange={() => setEmotion(key)} className="accent-olive-deep" />
+                      <input type="radio" name="emotion" checked={emotion === key && !newName.trim()} onChange={() => { setEmotion(key); setNewName(""); }} className="accent-olive-deep" />
                       {EMOTIONS[key].label}
                     </label>
                   ))}
                 </div>
+                <label className="mt-3 block text-sm text-ink-soft">
+                  {copy.newEmotion}
+                  <input type="text" value={newName} maxLength={CUSTOM_NAME_LIMIT} onChange={(event) => { setNewName(event.target.value); setEmotion(null); }}
+                    placeholder={copy.newEmotionHint} className="mt-1 block w-full rounded-xl border border-beige bg-paper px-3 py-2 text-ink focus:outline-2 focus:outline-sage-deep" />
+                </label>
+                <p className="mt-1 text-xs text-ink-soft">{copy.newEmotionNote}</p>
               </fieldset>
             )}
             {error && <p role="alert" className="mt-4 text-sm text-ink">{error}</p>}

@@ -1,4 +1,4 @@
-import { EMOTION_KEYS, type EmotionKey } from "./emotions";
+import { isEmotionId, type EmotionId } from "./emotions";
 import type { Garden } from "./garden";
 
 export const ANSWER_LIMIT = 800;
@@ -9,15 +9,15 @@ interface RecordFields {
   planted_at: string;
 }
 export type JournalEntry = RecordFields & (
-  | { kind: "emotion"; emotion: EmotionKey }
+  | { kind: "emotion"; emotion: EmotionId }
   | { kind: "memory" | "dream"; emotion: null }
 );
 
-export function makeEntry(kind: JournalEntry["kind"], answer: string, emotion: EmotionKey | null, id: string, now: Date): JournalEntry | null {
+export function makeEntry(kind: JournalEntry["kind"], answer: string, emotion: EmotionId | null, id: string, now: Date): JournalEntry | null {
   const cleaned = answer.trim();
   if (!cleaned || cleaned.length > ANSWER_LIMIT) return null;
   const fields = { id, answer: cleaned, planted_at: now.toISOString() };
-  if (kind === "emotion") return emotion && EMOTION_KEYS.includes(emotion) ? { ...fields, kind, emotion } : null;
+  if (kind === "emotion") return isEmotionId(emotion) ? { ...fields, kind, emotion } : null;
   return { ...fields, kind, emotion: null };
 }
 
