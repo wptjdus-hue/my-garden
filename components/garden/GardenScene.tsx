@@ -19,6 +19,7 @@ interface Props {
   selected?: Pick | null;
   onSelect?: (p: Pick) => void;
   decorative?: boolean; // 첫 화면 배경처럼 고를 수 없게 그릴 때
+  cover?: boolean; // 화면을 가득 채우기 (넘치는 가장자리는 잘라 냄)
 }
 
 const GREENHOUSE = { x: 930, y: 392 };
@@ -32,7 +33,7 @@ const SUN: Record<TimeOfDay, [number, number, number]> = {
 // 같은 id 는 늘 같은 흔들림 박자
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
 
-export function GardenScene({ garden, now, season, time, selected, onSelect, decorative = false }: Props) {
+export function GardenScene({ garden, now, season, time, selected, onSelect, decorative = false, cover = false }: Props) {
   const sky = SKIES[time];
   const land = landFor(season, time);
   const night = time === "night";
@@ -63,7 +64,7 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
   };
 
   return (
-    <svg viewBox={`0 0 ${SCENE.width} ${SCENE.height}`} className="block h-auto w-full" role="img" aria-label={`${garden.name} 그림`}>
+    <svg viewBox={`0 0 ${SCENE.width} ${SCENE.height}`} className={cover ? "block h-full w-full" : "block h-auto w-full"} preserveAspectRatio={cover ? "xMidYMid slice" : undefined} role="img" aria-label={`${garden.name} 그림`}>
       <defs>
         <PlantDefs />
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
