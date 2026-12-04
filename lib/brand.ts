@@ -21,6 +21,7 @@ export const WALK_COPY = {
   water: "분수 구경하기",
   walkEnd: "산책 마치기",
   walker: "내 아바타",
+  you: "나",
   walkHint: "길을 클릭하거나 터치하면 아바타가 걸어가요. 방향키나 화면 화살표로도 움직일 수 있어요.",
   walk: "산책 시작",
   soundOn: "정원 소리 켜기",

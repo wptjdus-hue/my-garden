@@ -4,15 +4,16 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { cameraAt, WIDE, zoomCamera, ZOOM, type Camera, type Point } from "@/lib/garden-camera";
 import type { Garden, Season, TimeOfDay } from "@/lib/garden";
 import { SCENE } from "@/lib/layout";
-import { DECOR_COPY, SECRET_COPY, WALK_COPY as copy } from "@/lib/brand";
+import { DECOR_COPY, HOST_COPY, SECRET_COPY, WALK_COPY as copy } from "@/lib/brand";
 import { useAvatarChoice } from "@/hooks/useAvatarChoice";
 import { AvatarPicker } from "./AvatarPicker";
 import { useGardenDecor } from "@/hooks/useGardenDecor";
 import { useSoundSetting } from "@/hooks/useSoundSetting";
 import { DECOR_PLOTS, decorGround, type DecorKind, type GardenDecor } from "@/lib/garden-decor";
 import { avatarCamera, avatarStart, hostSpot, stepAvatar, walkingRoute, walkToward, type AvatarPosition } from "@/lib/garden-avatar";
-import type { GardenHost } from "@/lib/garden-host";
-import { HostConversation } from "./HostConversation";
+import { hostReply, type GardenHost } from "@/lib/garden-host";
+import { HostConversation, type Turn } from "./HostConversation";
+import { SpeechBubble } from "./SpeechBubble";
 import { playGardenSound } from "@/lib/garden-sound";
 import { DecorControls } from "./DecorControls";
 import { FountainSurface } from "./FountainSurface";
@@ -40,9 +41,11 @@ const control = "rounded-full border border-beige bg-paper px-3 py-1.5 text-sm t
 export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, sharedDecor, ...scene }: Props) {
   const painted = Boolean(scene.painted);
   const [avatar, setAvatar] = useState<AvatarPosition | null>(() => host ? avatarStart(painted) : null);
-  const [camera, setCamera] = useState<Camera>(() => avatar ? avatarCamera(avatar) : WIDE);
+  // 놀러 간 정원은 처음에 전체를 보여 주고, 친구의 인사 말풍선을 누르면 다가간다.
+  const [camera, setCamera] = useState<Camera>(() => avatar && !host ? avatarCamera(avatar) : WIDE);
   const [moving, setMoving] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [turns, setTurns] = useState<Turn[]>([]);
   const [viewingWater, setViewingWater] = useState(false);
   const [destination, setDestination] = useState<Point | null>(null);
   const travelTimer = useRef<number | undefined>(undefined);
@@ -106,6 +109,11 @@ export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, shar
     stopTravel();
     setCamera(avatarCamera(hostSpot(painted, host.activity), 2));
     setSpeaking(true);
+  }
+
+  function say(text: string) {
+    if (!host) return;
+    setTurns((current) => [...current, { message: text, reply: hostReply(host, text) }]);
   }
 
   function zoom(direction: 1 | -1) {
@@ -264,9 +272,22 @@ export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, shar
         >
           <GardenScene {...scene} onSelect={pick} onSecret={onSecret && (() => { stopTravel(); onSecret(); })} destination={destination} avatarChoice={avatarLook.choice}
             placing={Boolean(placing)} avatar={avatar} moving={moving} host={host} onHost={host && talk} decor={canDecorate ? decoration.decor : sharedDecor} />
+          {host && (() => {
+            const lastTurn = turns.at(-1);
+            const spot = hostSpot(painted, host.activity);
+            const hostText = speaking && lastTurn ? lastTurn.reply : host.hello;
+            const youSaid = speaking && lastTurn && avatar ? lastTurn.message : null;
+            return (
+              <>
+                <SpeechBubble at={spot} zoom={camera.zoom} lift={youSaid ? 52 : 0} name={host.name} text={hostText}
+                  onClick={speaking ? undefined : talk} label={`${host.name} · ${HOST_COPY.talk}`} />
+                {youSaid && avatar && <SpeechBubble at={avatar} zoom={camera.zoom} side="left" name={copy.you} text={youSaid} mine />}
+              </>
+            );
+          })()}
         </div>
       </div>
-      {host && <HostConversation host={host} open={speaking} onToggle={() => speaking ? setSpeaking(false) : talk()} />}
+      {host && <HostConversation host={host} open={speaking} turns={turns} onSend={say} onToggle={() => speaking ? setSpeaking(false) : talk()} />}
       <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={copy.controls}>
         <button type="button" className={control} onClick={startWalk}>{avatar ? copy.walkEnd : copy.walk}</button>
         <div role="group" aria-label={copy.zoom} className="flex items-center gap-1 rounded-full border border-beige bg-paper px-1">

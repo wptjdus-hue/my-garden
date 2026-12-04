@@ -2,20 +2,19 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { HOST_COPY as copy } from "@/lib/brand";
-import { hostReply, type GardenHost } from "@/lib/garden-host";
+import type { GardenHost } from "@/lib/garden-host";
 
-interface Turn { message: string; reply: string }
+export interface Turn { message: string; reply: string }
 
-export function HostConversation({ host, open, onToggle }: { host: GardenHost; open: boolean; onToggle: () => void }) {
+export function HostConversation({ host, open, onToggle, turns, onSend }: { host: GardenHost; open: boolean; onToggle: () => void; turns: Turn[]; onSend: (text: string) => void }) {
   const [message, setMessage] = useState("");
-  const [turns, setTurns] = useState<Turn[]>([]);
   const log = useRef<HTMLOListElement>(null);
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [turns, open]);
 
   function send(text: string) {
     const value = text.trim();
     if (!value) return;
-    setTurns((current) => [...current, { message: value, reply: hostReply(host, value) }]);
+    onSend(value);
     setMessage("");
   }
 
