@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { CLOSEUP_COPY as copy } from "@/lib/brand";
+import { CLOSEUP_COPY as copy, WATER_COPY } from "@/lib/brand";
 import { emotionOf, type EmotionKey } from "@/lib/emotions";
 import { formatKoreanDate, growthStage, STAGE_LABELS, type Garden } from "@/lib/garden";
-import { PrivacyChip } from "./DetailPanel";
+import { PrivacyChip, type WaterControl } from "./DetailPanel";
+import { WaterPour } from "./WaterPour";
 import { PlantThumb } from "./PlantArt";
 import type { Pick } from "./GardenScene";
 
@@ -54,7 +55,7 @@ function detailFor(garden: Garden, pick: Pick, now: Date) {
   return null;
 }
 
-export function PlantCloseup({ garden, pick, now, onClose }: { garden: Garden; pick: Pick; now: Date; onClose: () => void }) {
+export function PlantCloseup({ garden, pick, now, water, onClose }: { garden: Garden; pick: Pick; now: Date; water?: WaterControl; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const detail = detailFor(garden, pick, now);
   const hasDetail = detail !== null;
@@ -91,6 +92,11 @@ export function PlantCloseup({ garden, pick, now, onClose }: { garden: Garden; p
               <PlantThumb emotion={detail.art.emotion} stage={detail.art.stage} size={240} />
             </div>
           )}
+          {pick.kind === "plant" && water && water.pouring(pick.id) > 0 && (
+            <svg key={water.pouring(pick.id)} viewBox="-120 -200 240 210" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
+              <WaterPour />
+            </svg>
+          )}
         </figure>
         <div className="min-w-0 p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -107,6 +113,15 @@ export function PlantCloseup({ garden, pick, now, onClose }: { garden: Garden; p
             </div>
             <div><dt className="sr-only">공개 범위</dt><dd><PrivacyChip isPublic={detail.isPublic} /></dd></div>
           </dl>
+          {pick.kind === "plant" && water && (
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button type="button" disabled={!water.can(pick.id)} onClick={() => water.give(pick.id)}
+                className="rounded-full bg-olive-deep px-4 py-2 text-sm text-paper disabled:cursor-default disabled:bg-beige disabled:text-ink-soft">
+                💧 {WATER_COPY.give}
+              </button>
+              <span role="status" className="text-xs text-ink-soft">{water.can(pick.id) ? (water.times(pick.id) > 0 ? WATER_COPY.times(water.times(pick.id)) : "") : (water.pouring(pick.id) > 0 ? WATER_COPY.thanks : WATER_COPY.done)}</span>
+            </div>
+          )}
           <h3 className="mt-6 border-t border-beige pt-4 font-serif text-lg">{copy.record}</h3>
           <p className="mt-2 whitespace-pre-wrap break-words font-serif text-base leading-relaxed">{detail.record}</p>
         </div>

@@ -110,7 +110,45 @@ body {
   animation: fairy-flutter 0.55s ease-in-out infinite;
 }
 
+/* ── 비밀 상자가 열쇠로 열리는 화면 ── */
+.chest-opening { background: radial-gradient(ellipse at 50% 40%, #3b4a3f, #1b2620 70%); }
+.chest-opening::backdrop { background: #1b2620; }
+@keyframes chest-key {
+  0% { transform: translate(90px, -80px) rotate(24deg); opacity: 0; }
+  30% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  55% { transform: translate(0, 0) rotate(90deg); opacity: 1; }
+  100% { transform: translate(0, 0) rotate(90deg); opacity: 0; }
+}
+@keyframes chest-lid {
+  0%, 58% { transform: none; }
+  100% { transform: translateY(-44px) scaleY(0.6); }
+}
+@keyframes chest-glow { 0%, 58% { opacity: 0; } 100% { opacity: 1; } }
+.chest-key { animation: chest-key 2.4s ease forwards; transform-box: fill-box; transform-origin: 50% 85%; }
+.chest-lid { animation: chest-lid 2.4s cubic-bezier(.3,1.4,.5,1) forwards; transform-box: fill-box; transform-origin: 50% 100%; }
+.chest-glow { animation: chest-glow 2.4s ease forwards; }
+
+/* ── 물 주기 ── */
+@keyframes pour-life { 0% { opacity: 0; } 12%, 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes can-tilt {
+  0% { transform: translate(-16px, 10px) rotate(0); }
+  25%, 85% { transform: translate(0, 0) rotate(26deg); }
+  100% { transform: translate(-10px, 6px) rotate(0); }
+}
+@keyframes drop-fall {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translate(14px, 84px); opacity: 0; }
+}
+@keyframes splash { 0% { transform: scale(0.3); opacity: 0.9; } 100% { transform: scale(1.4); opacity: 0; } }
+.water-pour { animation: pour-life 2.4s ease forwards; }
+.water-can { animation: can-tilt 2.4s ease forwards; transform-box: fill-box; transform-origin: 85% 50%; }
+.water-drop { opacity: 0; animation: drop-fall 0.8s ease-in 3 forwards; }
+.water-splash { transform-box: fill-box; transform-origin: center; opacity: 0; animation: splash 0.9s ease-out 0.9s 2 forwards; }
+
 @media (prefers-reduced-motion: reduce) {
+  .water-can, .water-drop, .water-splash { animation: none; }
+  .chest-key, .chest-lid, .chest-glow { animation-duration: 0.01s; }
   .g-drift, .g-mote, .g-sway, .g-ray, .g-shimmer, .g-twinkle, .g-breathe, .g-fall, .g-ripple, .g-bob, .g-bob-high, .g-flutter { animation: none; }
   .g-pick .g-lift { transition: none; }
 }

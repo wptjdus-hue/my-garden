@@ -145,6 +145,8 @@ export const SECRET_COPY = {
   noPeriod: "이 시기에 심은 기록이 없어요.",
   none: "이 시기에 고른 감정이 없어요.",
   types: { emotion: "감정", memory: "기억", dream: "꿈" },
+  opening: "열쇠로 상자를 열어요…",
+  openNow: "바로 열기",
   written: "내가 적은 글",
   writtenEmpty: "아직 적은 글이 없어요.",
   more: "더 보기",

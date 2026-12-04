@@ -30,6 +30,7 @@ import type { Pick } from "./GardenScene";
 import type { JournalEntry } from "@/lib/journal";
 import { GardenWalk } from "./GardenWalk";
 import { SecretChest } from "./SecretChest";
+import { ChestOpening } from "./ChestOpening";
 import { PlantCloseup } from "./PlantCloseup";
 import { DetailPanel, PrivacyChip } from "./DetailPanel";
 import { PlantThumb } from "./PlantArt";
@@ -65,6 +66,7 @@ export function GardenView({ garden: base, initialPick, gardenerName, entries }:
   const watering = useWatering();
   const sound = useSoundSetting();
   const [waterNote, setWaterNote] = useState<string | null>(null);
+  const [pour, setPour] = useState<{ id: string; n: number } | undefined>();
   // 물 준 횟수는 돌봄(tendCount)과 토양에 더해 보여 준다.
   const garden: Garden = {
     ...base,
@@ -83,9 +85,18 @@ export function GardenView({ garden: base, initialPick, gardenerName, entries }:
   const season = seasonPick ?? seasonOf(now);
   const time = timePick ?? timeOfDay(now.getHours());
 
+  const waterControl = {
+    can: (id: string) => watering.ready && canWater(watering.water, id, now),
+    times: (id: string) => watering.water[id]?.count ?? 0,
+    give: waterPick,
+    note: waterNote,
+    pouring: (id: string) => (pour?.id === id ? pour.n : 0),
+  };
+
   function waterPick(id: string) {
     if (!watering.give(id, now)) { setWaterNote(WATER_COPY.error); return; }
     setWaterNote(WATER_COPY.thanks);
+    setPour((current) => ({ id, n: (current?.n ?? 0) + 1 }));
     if (sound.on) playGardenSound("water");
   }
 
@@ -99,6 +110,7 @@ export function GardenView({ garden: base, initialPick, gardenerName, entries }:
 
   const [closeup, setCloseup] = useState<Pick | null>(null);
   const [secretOpen, setSecretOpen] = useState(false);
+  const [chestOpening, setChestOpening] = useState(false);
   function select(item: Pick) {
     setPick(item);
     if (item.kind !== "seed") setCloseup(item);
@@ -146,8 +158,8 @@ export function GardenView({ garden: base, initialPick, gardenerName, entries }:
               {styleError && <p role="alert" className="mt-1 text-sm">{GARDEN_STYLE_COPY.error}</p>}
             </div>
           )}
-          <GardenWalk key={preference.choice} garden={garden} now={now} season={season} time={time} painted={style.painted} lush={style.lush} birds canDecorate avatarName={gardenerName ?? undefined} selected={pick}
-            onSelect={select} onSecret={() => setSecretOpen(true)} />
+          <GardenWalk key={preference.choice} watering={pour} garden={garden} now={now} season={season} time={time} painted={style.painted} lush={style.lush} birds canDecorate avatarName={gardenerName ?? undefined} selected={pick}
+            onSelect={select} onSecret={() => { if (sound.on) playGardenSound("tree"); setChestOpening(true); }} />
           <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-beige/70 bg-paper/70 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
             <Segmented label="계절" value={seasonPick} options={SEASONS} names={SEASON_LABELS} onChange={setSeasonPick} />
             <Segmented label="빛" value={timePick} options={TIMES} names={TIME_LABELS} onChange={setTimePick} />
@@ -156,7 +168,7 @@ export function GardenView({ garden: base, initialPick, gardenerName, entries }:
 
         {/* 옆 칸: 고른 것의 이야기 + 정원 요약 */}
         <aside className="flex flex-col gap-4">
-          <DetailPanel garden={garden} pick={pick} now={now} water={{ can: (id) => watering.ready && canWater(watering.water, id, now), times: (id) => watering.water[id]?.count ?? 0, give: waterPick, note: waterNote }} />
+          <DetailPanel garden={garden} pick={pick} now={now} water={waterControl} />
           <div className="paper-card p-5">
             <h2 className="font-serif text-lg text-ink">정원의 모습</h2>
             <p className="mt-1 text-xs text-ink-faint">누구와도 겨루지 않아요. 그저 자란 만큼.</p>
@@ -240,8 +252,9 @@ export function GardenView({ garden: base, initialPick, gardenerName, entries }:
           })}
         </ul>
       </section>
+      {chestOpening && <ChestOpening onDone={() => { setChestOpening(false); setSecretOpen(true); }} />}
       {secretOpen && <SecretChest entries={entries} now={now} onClose={() => setSecretOpen(false)} />}
-      {closeup && <PlantCloseup garden={garden} pick={closeup} now={now} onClose={() => setCloseup(null)} />}
+      {closeup && <PlantCloseup garden={garden} pick={closeup} now={now} water={waterControl} onClose={() => setCloseup(null)} />}
     </main>
   );
 }

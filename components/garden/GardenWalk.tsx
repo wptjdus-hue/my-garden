@@ -10,7 +10,7 @@ import { AvatarPicker } from "./AvatarPicker";
 import { useGardenDecor } from "@/hooks/useGardenDecor";
 import { useSoundSetting } from "@/hooks/useSoundSetting";
 import { DECOR_PLOTS, decorGround, type DecorKind, type GardenDecor } from "@/lib/garden-decor";
-import { avatarCamera, avatarStart, hostSpot, stepAvatar, walkingRoute, walkToward, type AvatarPosition } from "@/lib/garden-avatar";
+import { avatarCamera, avatarStart, hostSpot, stepAvatar, walkingRoute, walkLayout, walkToward, type AvatarPosition } from "@/lib/garden-avatar";
 import { hostReply, type GardenHost } from "@/lib/garden-host";
 import { HostConversation, type Turn } from "./HostConversation";
 import { SpeechBubble } from "./SpeechBubble";
@@ -29,6 +29,7 @@ interface Props {
   painted?: boolean;
   lush?: boolean;
   scenery?: SceneryKind;
+  watering?: { id: string; n: number };
   selected?: Pick | null;
   onSelect?: (pick: Pick) => void;
   onSecret?: () => void;
@@ -43,6 +44,7 @@ const control = "rounded-full border border-beige bg-paper px-3 py-1.5 text-sm t
 
 export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, sharedDecor, ...scene }: Props) {
   const painted = Boolean(scene.painted);
+  const layout = walkLayout(scene.scenery);
   const [avatar, setAvatar] = useState<AvatarPosition | null>(() => avatarStart(painted));
   // 처음에는 정원 전체를 보여 준다. 내 캐릭터는 처음부터 정원에 서 있고, 놀러 간 정원은 친구의 말풍선을 누르면 다가간다.
   const [camera, setCamera] = useState<Camera>(WIDE);
@@ -79,7 +81,7 @@ export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, shar
 
   function walkTo(tap: Point) {
     const start = avatar ?? avatarStart(painted);
-    const route = walkingRoute(start, tap, painted);
+    const route = walkingRoute(start, tap, painted, layout);
     const end = route.at(-1);
     if (!end) return;
     stopTravel();
@@ -209,7 +211,7 @@ export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, shar
   function nudge(dx: number, dy: number) {
     stopTravel();
     if (avatar) {
-      const next = stepAvatar(avatar, { x: dx, y: dy }, painted);
+      const next = stepAvatar(avatar, { x: dx, y: dy }, painted, layout);
       if (next === avatar) return;
       setAvatar(next);
       setMoving(true);

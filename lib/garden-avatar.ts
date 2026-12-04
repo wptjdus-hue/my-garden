@@ -9,8 +9,19 @@ export interface AvatarPosition extends Point {
   facing: "left" | "right";
 }
 
-function paths(painted: boolean) {
-  const [left, right, bankEdge, bridgeTop, bridgeBottom] = painted ? [320, 783, 534, 410, 450] : [322, 878, 603, 562, 612];
+// 땅 모양: bridge 는 두 화단 사이 다리 · open 은 끊김 없이 이어진 땅 · stones 는 낮게 떠 있는 가운데 섬
+export type WalkLayout = "bridge" | "open" | "stones";
+
+export function walkLayout(scenery?: string): WalkLayout {
+  if (scenery === "space") return "stones";
+  return scenery ? "open" : "bridge";
+}
+
+function paths(painted: boolean, layout: WalkLayout = "bridge") {
+  const [left, right, bankEdge, bridgeTop, bridgeBottom] = !painted ? [322, 878, 603, 562, 612]
+    : layout === "open" ? [320, 783, 534, 379, 534]
+    : layout === "stones" ? [320, 783, 534, 470, 534]
+    : [320, 783, 534, 410, 450];
   return [
     { left: 95, right: left, top: 379, bottom: bankEdge },
     { left, right, top: bridgeTop, bottom: bridgeBottom },
@@ -25,8 +36,8 @@ function regionOf(point: Point, regions: ReturnType<typeof paths>) {
 }
 
 // 누른 위치에 가까운 땅으로 가된, 양쪽 화단 사이는 다리를 건넌다.
-export function walkingRoute(from: Point, tap: Point, painted: boolean): Point[] {
-  const regions = paths(painted);
+export function walkingRoute(from: Point, tap: Point, painted: boolean, layout: WalkLayout = "bridge"): Point[] {
+  const regions = paths(painted, layout);
   const origin = regionOf(from, regions);
   const candidates = regions.map(({ left, right, top, bottom }, index) => {
     const point = { x: Math.max(left, Math.min(right, tap.x)), y: Math.max(top, Math.min(bottom, tap.y)) };
@@ -62,13 +73,13 @@ export function hostSpot(painted: boolean, activity?: ResidentActivity): Point {
   return activity === "watching" ? { x: 861, y: 602 } : { x: 967, y: 505 };
 }
 
-export function stepAvatar(current: AvatarPosition, direction: Point, painted: boolean): AvatarPosition {
+export function stepAvatar(current: AvatarPosition, direction: Point, painted: boolean, layout: WalkLayout = "bridge"): AvatarPosition {
   const length = Math.hypot(direction.x, direction.y);
   if (!length) return current;
   const dx = direction.x / length * 18;
   const dy = direction.y / length * 18;
   const next = { x: current.x + dx, y: current.y + dy };
-  if (regionOf(next, paths(painted)) < 0) return current;
+  if (regionOf(next, paths(painted, layout)) < 0) return current;
   return { ...next, facing: dx < 0 ? "left" : dx > 0 ? "right" : current.facing };
 }
 

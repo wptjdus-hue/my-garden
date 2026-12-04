@@ -55,7 +55,7 @@ function Thumb({ children, viewBox }: { children: React.ReactNode; viewBox: stri
   );
 }
 
-export interface WaterControl { can: (id: string) => boolean; times: (id: string) => number; give: (id: string) => void; note: string | null }
+export interface WaterControl { can: (id: string) => boolean; times: (id: string) => number; give: (id: string) => void; note: string | null; pouring: (id: string) => number }
 
 export function DetailPanel({ garden, pick, now, water }: { garden: Garden; pick: Pick | null; now: Date; water?: WaterControl }) {
   if (!pick) {
