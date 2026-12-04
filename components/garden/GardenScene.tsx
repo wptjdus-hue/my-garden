@@ -13,7 +13,7 @@ import { WALK_COPY } from "@/lib/brand";
 import { SCENERY, type SceneryKind } from "./Scenery";
 import { WaterPour } from "./WaterPour";
 import { GlassHouseFrame, OpenLawnExtras } from "./GardenFlavor";
-import { Watercolor } from "./Watercolor";
+import { PaperWash, Watercolor } from "./Watercolor";
 // 정원 한 장면을 그린다: 하늘 → 언덕 → 들판 → 온실·오솔길·연못 → 나무와 꽃 → 날리는 빛.
 // 그림만 맡고, 무엇을 골랐는지는 부모(GardenView)가 가진다.
 import type { KeyboardEvent, ReactNode } from "react";
@@ -284,7 +284,7 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
       </defs>
 
       {painted && scenery ? (
-        SCENERY[scenery]()
+        <PaperWash>{SCENERY[scenery]()}</PaperWash>
       ) : painted ? (
         <image
           href="/garden-entrance.webp"
@@ -294,7 +294,7 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
           style={{ filter: `${PAINTED_SEASON[season]} ${PAINTED_LIGHT[time]}` }}
         />
       ) : (
-        <>
+        <PaperWash>
           {/* 하늘 */}
           <rect width={SCENE.width} height={SCENE.height} fill="url(#sky)" />
           {sky.stars &&
@@ -385,7 +385,7 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
               ))}
             </g>
           )}
-        </>
+        </PaperWash>
       )}
       {!painted && open && <OpenLawnExtras night={night} />}
       {!painted && lush && <GlassHouseFrame />}
@@ -465,7 +465,9 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
                   {isOn("plant", plant.id) && <circle cx="0" cy="-50" r="56" fill="url(#lantern-glow)" opacity="0.5" />}
                   <rect x="-26" y="-120" width="52" height="124" fill="transparent" />
                   <g className="g-lift">
-                    <Watercolor><PlantArt emotion={plant.emotion} stage={stage} swayDelay={hash(plant.id) % 6} /></Watercolor>
+                    <g key={watering?.id === plant.id ? watering.n : 0} className={watering?.id === plant.id ? "plant-joy" : undefined}>
+                      <Watercolor><PlantArt emotion={plant.emotion} stage={stage} swayDelay={hash(plant.id) % 6} /></Watercolor>
+                    </g>
                   </g>
                 </>,
               )}

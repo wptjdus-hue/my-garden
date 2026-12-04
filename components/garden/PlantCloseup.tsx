@@ -59,6 +59,7 @@ export function PlantCloseup({ garden, pick, now, water, onClose }: { garden: Ga
   const dialog = useRef<HTMLDialogElement>(null);
   const detail = detailFor(garden, pick, now);
   const hasDetail = detail !== null;
+  const joy = pick.kind === "plant" && water ? water.pouring(pick.id) : 0;
 
   useEffect(() => {
     if (hasDetail && dialog.current && !dialog.current.open) dialog.current.showModal();
@@ -81,20 +82,20 @@ export function PlantCloseup({ garden, pick, now, water, onClose }: { garden: Ga
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
     >
       <div className="grid sm:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
-        <figure className="relative m-0 min-w-0 self-start">
+        <figure className="relative m-0 min-w-0 self-start overflow-hidden">
           {detail.position || !detail.art ? (
             <>
-              <div role="img" aria-label={`${detail.name} · ${copy.reference}`} className="aspect-square bg-linen bg-no-repeat" style={portraitStyle} />
+              <div key={joy} role="img" aria-label={`${detail.name} · ${copy.reference}`} className={`aspect-square bg-linen bg-no-repeat ${joy ? "plant-joy-photo" : ""}`} style={portraitStyle} />
               <figcaption className="absolute inset-x-0 bottom-0 bg-paper/90 px-4 py-2 text-xs text-ink-soft">{copy.reference}</figcaption>
             </>
           ) : (
-            <div role="img" aria-label={detail.name} className="grid aspect-square place-items-end justify-center bg-gradient-to-b from-[#F7F0E1] to-[#E6E3CF] pb-6">
+            <div key={joy} role="img" aria-label={detail.name} className={`${joy ? "plant-joy-photo " : ""}grid aspect-square place-items-end justify-center bg-gradient-to-b from-[#F7F0E1] to-[#E6E3CF] pb-6`}>
               <PlantThumb emotion={detail.art.emotion} stage={detail.art.stage} size={240} />
             </div>
           )}
           {pick.kind === "plant" && water && water.pouring(pick.id) > 0 && (
             <svg key={water.pouring(pick.id)} viewBox="-120 -200 240 210" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
-              <WaterPour faceY={-95} faceSize={2.6} />
+              <WaterPour />
             </svg>
           )}
         </figure>

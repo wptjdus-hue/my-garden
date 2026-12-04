@@ -136,8 +136,22 @@ body {
   90% { transform: translate(-10px, 6px) rotate(0); opacity: 1; }
   100% { transform: translate(-10px, 6px) rotate(0); opacity: 0; }
 }
-@keyframes smile-pop { 0% { opacity: 0; transform: scale(0.3); } 18% { opacity: 1; transform: scale(1.25); } 32% { transform: scale(1); } 70% { transform: scale(1.06) rotate(-4deg); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes heart-up { 0% { opacity: 0; transform: translateY(6px) scale(0.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px) scale(1.1); } }
+@keyframes plant-joy {
+  0%, 100% { transform: none; }
+  14% { transform: scale(1.1, 0.9); }
+  28% { transform: scale(0.94, 1.1) rotate(-3deg); }
+  44% { transform: scale(1.07, 0.95) rotate(3deg); }
+  62% { transform: scale(0.98, 1.05) rotate(-2deg); }
+  80% { transform: scale(1.02, 0.99) rotate(1deg); }
+}
+@keyframes plant-joy-photo {
+  0%, 100% { transform: none; filter: none; }
+  14% { transform: scale(1.1, 0.92); filter: brightness(1.1) saturate(1.15); }
+  28% { transform: scale(0.95, 1.08) rotate(-2deg); filter: brightness(1.14) saturate(1.2); }
+  44% { transform: scale(1.06, 0.96) rotate(2deg); filter: brightness(1.1) saturate(1.15); }
+  62% { transform: scale(0.99, 1.04) rotate(-1.5deg); filter: brightness(1.05); }
+  80% { transform: scale(1.02, 0.99) rotate(1deg); }
+}
 @keyframes drop-fall {
   0% { transform: translate(0, 0); opacity: 0; }
   12% { opacity: 1; }
@@ -147,13 +161,12 @@ body {
 .water-pour { animation: pour-life 3.6s ease forwards; }
 .water-can { animation: can-tilt 2.4s ease forwards; transform-box: fill-box; transform-origin: 85% 50%; }
 .water-drop { opacity: 0; animation: drop-fall 0.8s ease-in 3 forwards; }
-.water-smile { opacity: 0; transform-box: fill-box; transform-origin: center; animation: smile-pop 2.4s ease 0.9s forwards; }
-.water-heart { opacity: 0; animation: heart-up 1.3s ease-out 2 forwards; }
+.plant-joy { transform-box: fill-box; transform-origin: 50% 100%; animation: plant-joy 2.2s ease 0.9s both; }
+.plant-joy-photo { transform-origin: 50% 100%; animation: plant-joy-photo 2.2s ease 0.9s both; }
 .water-splash { transform-box: fill-box; transform-origin: center; opacity: 0; animation: splash 0.9s ease-out 0.9s 2 forwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .water-can, .water-drop, .water-splash, .water-heart { animation: none; }
-  .water-smile { animation: none; opacity: 1; }
+  .water-can, .water-drop, .water-splash,   .plant-joy, .plant-joy-photo { animation: none; }
   .chest-key, .chest-lid, .chest-glow { animation-duration: 0.01s; }
   .g-drift, .g-mote, .g-sway, .g-ray, .g-shimmer, .g-twinkle, .g-breathe, .g-fall, .g-ripple, .g-bob, .g-bob-high, .g-flutter { animation: none; }
   .g-pick .g-lift { transition: none; }
