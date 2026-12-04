@@ -12,7 +12,7 @@ export function VisitScene({ style, neighbor, name, decor }: { style?: VisitStyl
   if (neighbor) {
     const place = NEIGHBORS[neighbor];
     return (
-      <GardenWalk key={neighbor} garden={{ ...scenery, name: place.title }} now={new Date(SAMPLE_NOW)} season={place.season} time={place.time}
+      <GardenWalk key={neighbor} garden={{ ...scenery, name: place.title, plants: neighbor === "space" || neighbor === "arctic" ? [] : scenery.plants }} now={new Date(SAMPLE_NOW)} season={place.season} time={place.time}
         painted scenery={neighbor} birds host={place.host} avatarName={name} sharedDecor={decor} />
     );
   }

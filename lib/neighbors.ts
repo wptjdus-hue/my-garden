@@ -1,8 +1,8 @@
-// 다른 정원 놀러가기에서 문을 열면 만나는 이웃 정원 세 곳. 풍경도, 사는 친구의 말투와 성격도 서로 다르다.
+// 다른 정원 놀러가기에서 문을 열면 만나는 이웃 정원 여섯 곳. 풍경도, 사는 친구의 말투와 성격도 서로 다르다.
 import type { GardenHost } from "./garden-host";
 import type { Season, TimeOfDay } from "./garden";
 
-export type NeighborId = "seaside" | "lavender" | "snow";
+export type NeighborId = "seaside" | "lavender" | "snow" | "island" | "space" | "arctic";
 
 export interface Neighbor {
   id: NeighborId;
@@ -72,6 +72,66 @@ export const NEIGHBORS: Record<NeighborId, Neighbor> = {
       keywords: [/코코아|마시|차|따뜻/, /눈|발자국|예쁘/, /오두막|집|난로|쉬/],
       thanks: "아니에요, 제가 더 고마워요… 또 와 주실 거죠?",
       fallback: "아, 죄송해요, 잘 못 들었어요… 다시 말해 주실래요?",
+    },
+  },
+  island: {
+    id: "island",
+    title: "야자수 섬 정원",
+    season: "summer",
+    time: "day",
+    door: { wood: "#F2C77A", accent: "#2FB59E" },
+    host: {
+      name: "다람", animal: "squirrel", activity: "watching", coat: "#E8785F", fur: "#C98B5A",
+      hello: "알로하~! 섬에 온 걸 환영해! 코코넛 하나 줄까?",
+      doing: "모래 위에 앉아 파도를 구경하는 중",
+      choices: [
+        { label: "여긴 어떤 섬이야?", response: "작지만 있을 건 다 있어! 야자수, 하얀 모래, 그리고 하루 종일 느긋한 바람. 시계는 없어도 괜찮아." },
+        { label: "조개 주워도 돼?", response: "당연하지! 귀에 대 보면 바다가 속삭여. 마음에 드는 걸로 하나 골라 가!" },
+        { label: "여기서 뭐 하고 놀아?", response: "첫째, 맨발로 걷기. 둘째, 해먹에서 멍때리기. 셋째, 노을 기다리기. 어때, 완벽하지?" },
+      ],
+      keywords: [/섬|어디|어떤/, /조개|모래|바다/, /놀|뭐 해|하고/],
+      thanks: "알로하! 다음엔 노을 질 때 와, 최고거든!",
+      fallback: "응? 파도 소리에 묻혔어! 한 번만 더 말해 줘~",
+    },
+  },
+  space: {
+    id: "space",
+    title: "별이 뜬 우주 정원",
+    season: "winter",
+    time: "night",
+    door: { wood: "#3D3278", accent: "#8FE6FF" },
+    host: {
+      name: "별빛", animal: "cat", activity: "watching", coat: "#5B4FA8", fur: "#B9B2D6",
+      hello: "…지구에서 온 손님이군. 음, 중력이 약하니 천천히 걷는 게 좋아.",
+      doing: "달 먼지 위에 앉아 별자리를 세는 중",
+      choices: [
+        { label: "저 큰 별은 뭐야?", response: "저건 고리 행성이야. 고리가 일곱 개인데, 하나는 내가 이름을 붙였지. 비밀이니까 너만 알아 둬." },
+        { label: "로켓 타 봐도 돼?", response: "연료는 꿈 한 스푼이면 돼. 가고 싶은 곳이 정해지면 그때 태워 줄게. 서두를 필요는 없어." },
+        { label: "여기는 조용하네", response: "맞아, 소리가 없어서 마음 소리가 잘 들려. 눈을 감고 천천히 숨을 쉬어 봐. 별들이 같이 쉬고 있을 거야." },
+      ],
+      keywords: [/별|행성|저기|뭐/, /로켓|타|우주선|가고/, /조용|고요|마음|쉬/],
+      thanks: "…좋은 시간이었어. 별이 뜨면 또 와.",
+      fallback: "신호가 약해서 잘 안 들렸어. 다시 송신해 줄래?",
+    },
+  },
+  arctic: {
+    id: "arctic",
+    title: "북극 오로라 정원",
+    season: "winter",
+    time: "night",
+    door: { wood: "#7CC7E8", accent: "#B8FFD6" },
+    host: {
+      name: "얼음", animal: "bear", activity: "tea", coat: "#4F8FB5", fur: "#F5F8FB",
+      hello: "허허, 어서 오게나. 춥지? 이리 와서 따끈한 차부터 마시게.",
+      doing: "이글루 앞에서 따끈한 차를 마시는 중",
+      choices: [
+        { label: "오로라가 정말 예뻐요", response: "허허, 그렇지? 저 초록빛은 하늘이 부리는 춤이라네. 오래 보고 있으면 걱정이 슬슬 녹아 버리지." },
+        { label: "펭귄들은 누구예요?", response: "내 이웃들이라네. 뒤뚱뒤뚱 걸어도 늘 제 갈 길은 잘 가지. 배울 점이 많은 친구들일세." },
+        { label: "이글루는 따뜻해요?", response: "밖은 영하여도 안은 포근하다네. 눈으로 지은 집이 이렇게 따뜻할 줄 누가 알았겠나. 들어와서 쉬었다 가게." },
+      ],
+      keywords: [/오로라|하늘|빛|예쁘/, /펭귄|친구|누구/, /이글루|따뜻|춥|집/],
+      thanks: "허허, 고맙네. 몸 잘 챙기고 또 오게나.",
+      fallback: "허허, 귀가 조금 어두워서 말이야. 한 번만 더 말해 주겠나?",
     },
   },
 };

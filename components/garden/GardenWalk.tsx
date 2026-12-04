@@ -18,6 +18,7 @@ import type { SceneryKind } from "./Scenery";
 import { playGardenSound } from "@/lib/garden-sound";
 import { DecorControls } from "./DecorControls";
 import { FountainSurface } from "./FountainSurface";
+import { nextLook } from "@/lib/fountain-look";
 import { GardenScene, type Pick } from "./GardenScene";
 
 interface Props {
@@ -49,6 +50,7 @@ export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, shar
   const [speaking, setSpeaking] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [viewingWater, setViewingWater] = useState(false);
+  const [waterLook, setWaterLook] = useState(0);
   const [destination, setDestination] = useState<Point | null>(null);
   const travelTimer = useRef<number | undefined>(undefined);
   const [placing, setPlacing] = useState<DecorKind | null>(null);
@@ -132,6 +134,7 @@ export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, shar
   function lookAtWater() {
     if (sound.on) playGardenSound("water");
     stopTravel();
+    setWaterLook((previous) => nextLook(previous, Math.random()));
     setViewingWater(true);
   }
 
@@ -326,7 +329,7 @@ export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, shar
           ))}
         </div>
       )}
-      {viewingWater && <FountainSurface choice={avatarLook.choice} time={scene.time} onClose={() => setViewingWater(false)} />}
+      {viewingWater && <FountainSurface choice={avatarLook.choice} time={scene.time} look={waterLook} onClose={() => setViewingWater(false)} />}
     </div>
   );
 }

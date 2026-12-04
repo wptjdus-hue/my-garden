@@ -4,7 +4,8 @@ import { useEffect, useId, useRef } from "react";
 import { AVATARS, type AvatarChoice } from "@/lib/avatar-choices";
 import { FOUNTAIN_VIEW_COPY as copy } from "@/lib/brand";
 import type { TimeOfDay } from "@/lib/garden";
-import { FluffyPortrait } from "./FluffyPortrait";
+import { lookOf } from "@/lib/fountain-look";
+import { FACE_VIEW, FluffyPortrait } from "./FluffyPortrait";
 
 const GLINTS = Array.from({ length: 36 }, (_, index) => ({
   x: (index * 139 + 24) % 1140,
@@ -19,11 +20,12 @@ const COLORS: Record<TimeOfDay, [string, string]> = {
   night: ["#7F929F", "#364B66"],
 };
 
-export function FountainSurface({ choice, time, onClose }: { choice: AvatarChoice; time: TimeOfDay; onClose: () => void }) {
+export function FountainSurface({ choice, time, look: lookCode, onClose }: { choice: AvatarChoice; time: TimeOfDay; look: number; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const wash = useId();
   const vignette = useId();
   const look = AVATARS[choice];
+  const { mood, adorn } = lookOf(lookCode);
   const color = COLORS[time];
 
   useEffect(() => {
@@ -59,9 +61,9 @@ export function FountainSurface({ choice, time, onClose }: { choice: AvatarChoic
         </g>
         <rect width="1200" height="760" fill={`url(#${vignette})`} />
       </svg>
-      <svg viewBox="-55 -121 112 130" aria-hidden="true"
-        className="absolute left-1/2 top-1/2 h-[min(62dvh,105vw)] w-[min(60dvh,82vw)] -translate-x-1/2 -translate-y-1/2">
-        <FluffyPortrait animal={look.animal} fur={look.fur} />
+      <svg viewBox={FACE_VIEW} aria-hidden="true"
+        className="absolute left-1/2 top-1/2 h-auto w-[min(98vw,130dvh)] -translate-x-1/2 -translate-y-1/2">
+        <FluffyPortrait animal={look.animal} fur={look.fur} mood={mood} adorn={adorn} />
       </svg>
       <button type="button" onClick={() => dialog.current?.close()}
         className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-beige bg-paper/95 px-5 py-2.5 text-sm text-olive-deep shadow-sm">

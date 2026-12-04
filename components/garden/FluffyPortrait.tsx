@@ -86,7 +86,93 @@ function Bouquet() {
   );
 }
 
-export function FluffyPortrait({ animal, fur: furChoice, bouquet = true }: { animal: Animal; fur: string; bouquet?: boolean }) {
+function Eyes({ mood, eye }: { mood: number; eye: string }) {
+  const arc = (x: number, up: boolean) => (
+    <path d={`M${x - 3} ${up ? -52.6 : -53.6}q3 ${up ? -4.4 : 3.6} 6 0`} fill="none" stroke={eye} strokeWidth="1.5" strokeLinecap="round" />
+  );
+  const dot = (x: number, rx = 1.9, ry = 2.5) => (
+    <g>
+      <ellipse cx={x} cy="-54" rx={rx} ry={ry} fill={eye} />
+      <circle cx={x + 0.5} cy={-54.9} r="0.6" fill="#FFFFFF" />
+    </g>
+  );
+  if (mood === 1) return <g>{arc(-10.5, true)}{arc(10.5, true)}</g>;
+  if (mood === 2) return <g>{arc(-10.5, false)}{arc(10.5, false)}</g>;
+  if (mood === 3) {
+    return (
+      <g>
+        {[-10.5, 10.5].map((x) => (
+          <g key={x}>
+            <ellipse cx={x} cy="-54" rx="2.7" ry="3.3" fill={eye} />
+            <circle cx={x + 0.9} cy="-55.2" r="1" fill="#FFFFFF" />
+            <circle cx={x - 0.9} cy="-52.6" r="0.5" fill="#FFFFFF" />
+          </g>
+        ))}
+      </g>
+    );
+  }
+  if (mood === 4) return <g>{dot(-10.5)}{arc(10.5, true)}</g>;
+  if (mood === 5) return <g>{dot(-10.5, 2.1, 2.9)}{dot(10.5, 2.1, 2.9)}</g>;
+  return <g>{dot(-10.5)}{dot(10.5)}</g>;
+}
+
+function Mouth({ mood, animal, eye }: { mood: number; animal: Animal; eye: string }) {
+  const nose = <ellipse cx="0" cy="-49.5" rx="2.2" ry="1.6" fill={animal === "fox" ? eye : "#C98B84"} />;
+  const line = { fill: "none", stroke: "#A8736B", strokeWidth: 0.8, strokeLinecap: "round" as const };
+  if (mood === 1 || mood === 4) return <g>{nose}<path d="M-4.2-46q4.2 6.4 8.4 0Z" fill="#C9707A" stroke="#A8736B" strokeWidth="0.6" strokeLinejoin="round" /></g>;
+  if (mood === 5) return <g>{nose}<ellipse cx="0" cy="-45.6" rx="1.7" ry="2.2" fill="#B5646C" /></g>;
+  if (mood === 2) return <g>{nose}<path d="M-2.4-46.6q2.4 1.8 4.8 0" {...line} /></g>;
+  return <g>{nose}<path d="M0-48v2m0 0q-2.2 2-4.2 0m4.2 0q2.2 2 4.2 0" {...line} /></g>;
+}
+
+const SPARK = "M0-4q.8 3.2 4 4-3.2.8-4 4-.8-3.2-4-4 3.2-.8 4-4Z";
+
+function Adorn({ adorn }: { adorn: number }) {
+  if (adorn === 1) {
+    const colors = ["#F2A5BE", "#FFFFFF", "#F4D878", "#B8A4E2", "#8CAEE8", "#F5B05E", "#F2A5BE"];
+    return <g>{[-3, -2, -1, 0, 1, 2, 3].map((t, i) => <Floret key={t} x={t * 8.6} y={r2(-85.4 + t * t * 0.95)} r={4.6} color={colors[i]} />)}</g>;
+  }
+  if (adorn === 2) {
+    return (
+      <g transform="translate(24 -83) rotate(18)">
+        <path d="M0 0-11-7v14ZM0 0 11-7v14Z" fill="#F28DA6" /><path d="M-11-7v14M11-7v14" stroke="#E0708C" strokeWidth="1" />
+        <circle r="3.2" fill="#E0708C" />
+      </g>
+    );
+  }
+  if (adorn === 3) {
+    return (
+      <g transform="translate(-16 -87) rotate(-14)">
+        <ellipse cx="-6" cy="-3" rx="6.5" ry="4.5" fill="#8CAEE8" transform="rotate(-24 -6 -3)" /><ellipse cx="6" cy="-3" rx="6.5" ry="4.5" fill="#B8A4E2" transform="rotate(24 6 -3)" />
+        <ellipse cx="-4.5" cy="3" rx="4.2" ry="3" fill="#B8A4E2" opacity="0.9" /><ellipse cx="4.5" cy="3" rx="4.2" ry="3" fill="#8CAEE8" opacity="0.9" />
+        <path d="M0-5v10M0-5q-2-4-4-5M0-5q2-4 4-5" stroke="#5B4A7A" strokeWidth="1" fill="none" strokeLinecap="round" />
+      </g>
+    );
+  }
+  if (adorn === 4) {
+    return (
+      <g>
+        <path d="M0-88q-1-6 1-9" stroke="#6F8A58" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        <ellipse cx="-5" cy="-97.5" rx="6" ry="3" fill="#8FB07A" transform="rotate(-28 -5 -97.5)" />
+        <ellipse cx="6" cy="-98" rx="6" ry="3" fill="#A3C189" transform="rotate(28 6 -98)" />
+      </g>
+    );
+  }
+  if (adorn === 5) {
+    return (
+      <g fill="#FFF4C8" stroke="#F2D27A" strokeWidth="0.6" strokeLinejoin="round">
+        <path d={SPARK} transform="translate(-44 -84) scale(1.5)" /><path d={SPARK} transform="translate(44 -76) scale(1.2)" />
+        <path d={SPARK} transform="translate(30 -97) scale(0.9)" /><path d={SPARK} transform="translate(-30 -97) scale(0.8)" />
+      </g>
+    );
+  }
+  if (adorn === 6) return <g><Floret x={-27} y={-78} r={9} color="#FFFFFF" /><circle cx="-27" cy="-78" r="2.3" fill="#F4D878" /></g>;
+  return null;
+}
+
+export const FACE_VIEW = "-54 -104 108 86"; // 귀까지 들어오는 얼굴 크게 보기
+
+export function FluffyPortrait({ animal, fur: furChoice, bouquet = true, mood = 0, adorn = 0 }: { animal: Animal; fur: string; bouquet?: boolean; mood?: number; adorn?: number }) {
   const id = useId();
   // 토끼는 참고 그림처럼 눈처럼 하얀 털로 보여 준다.
   const fur = animal === "rabbit" ? mix(furChoice, "#FFFFFF", 0.6) : furChoice;
@@ -145,14 +231,11 @@ export function FluffyPortrait({ animal, fur: furChoice, bouquet = true }: { ani
         </>
       )}
       {animal === "fox" && <path d="M-35-54q12 5 20 5 15 8 15 8t15-8q8 0 20-5-5 24-35 28-30-4-35-28Z" fill="#FFF3E4" opacity="0.95" />}
-      <ellipse cx="-10.5" cy="-54" rx="1.9" ry="2.5" fill={eye} />
-      <ellipse cx="10.5" cy="-54" rx="1.9" ry="2.5" fill={eye} />
-      <circle cx="-10" cy="-54.9" r="0.6" fill="#FFFFFF" />
-      <circle cx="11" cy="-54.9" r="0.6" fill="#FFFFFF" />
+      <Eyes mood={mood} eye={eye} />
       <ellipse cx="-23" cy="-47" rx="10.5" ry="6.5" fill="#F59A8C" opacity="0.7" />
       <ellipse cx="23" cy="-47" rx="10.5" ry="6.5" fill="#F59A8C" opacity="0.7" />
-      <ellipse cx="0" cy="-49.5" rx="2.2" ry="1.6" fill={animal === "fox" ? eye : "#C98B84"} />
-      <path d="M0-48v2m0 0q-2.2 2-4.2 0m4.2 0q2.2 2 4.2 0" fill="none" stroke="#A8736B" strokeWidth="0.8" strokeLinecap="round" />
+      <Mouth mood={mood} animal={animal} eye={eye} />
+      <Adorn adorn={adorn} />
       {bouquet && <g transform="translate(-27 17)"><Bouquet /></g>}
       <g filter={`url(#${id}-fuzz)`}>
         <ellipse cx="22" cy="-22" rx="7.5" ry="9.5" fill={animal === "panda" ? dark : fur} transform="rotate(-30 22 -22)" />

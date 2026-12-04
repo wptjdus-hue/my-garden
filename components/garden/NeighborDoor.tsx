@@ -27,6 +27,32 @@ function Charm({ id, accent }: { id: NeighborId; accent: string }) {
       </g>
     );
   }
+  if (id === "island") {
+    return (
+      <g>
+        <path d="M60 150q4-34 12-62" stroke="#7A5530" strokeWidth="5" fill="none" strokeLinecap="round" />
+        {[-60, -20, 20, 60].map((a) => <path key={a} d="M72 88q22-14 38 0q-20-4-38 0Z" fill={accent} transform={`rotate(${a} 72 88)`} />)}
+        <path d="M30 160q30 8 60 0" stroke="#FFFFFF" strokeWidth="3" fill="none" opacity="0.7" />
+      </g>
+    );
+  }
+  if (id === "space") {
+    return (
+      <g>
+        <circle cx="60" cy="90" r="18" fill="#F2A65E" /><ellipse cx="60" cy="90" rx="30" ry="6" fill="none" stroke="#FFE2B8" strokeWidth="3" transform="rotate(-18 60 90)" />
+        {[[30, 60], [92, 70], [40, 140], [86, 150], [64, 128]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2.4" fill={accent} />)}
+      </g>
+    );
+  }
+  if (id === "arctic") {
+    return (
+      <g>
+        <path d="M24 100Q60 60 96 100" stroke={accent} strokeWidth="5" fill="none" strokeLinecap="round" opacity="0.9" />
+        <path d="M30 118Q60 86 90 118" stroke="#E08BFF" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.7" />
+        <ellipse cx="60" cy="152" rx="11" ry="16" fill="#2B3A4F" /><ellipse cx="60" cy="155" rx="7" ry="11" fill="#FFFFFF" />
+      </g>
+    );
+  }
   return (
     <g>
       <circle cx="60" cy="92" r="22" fill="none" stroke={accent} strokeWidth="6" />

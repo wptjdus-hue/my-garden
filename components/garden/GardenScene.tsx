@@ -383,7 +383,7 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
           )}
         </>
       )}
-      {painted && <TimeLight time={time} />}
+      {painted && scenery !== "space" && scenery !== "arctic" && <TimeLight time={time} />}
 
       {/* 온실과 씨앗 */}
       {painted && !scenery && <PaintedWater night={night} />}
