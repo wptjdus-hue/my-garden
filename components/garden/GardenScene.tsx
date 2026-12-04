@@ -3,11 +3,12 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { EMOTIONS, EMOTION_KEYS } from "@/lib/emotions";
 import { growthStage, type Garden, type Season, type TimeOfDay } from "@/lib/garden";
-import { lushSpots, placeItems, PLANT_SLOTS, SCENE, TREE_SLOTS, depthScale } from "@/lib/layout";
+import { ARCH_SPOTS, flowerMassSpots, FOUNTAIN, lushSpots, placeItems, PLANT_SLOTS, SCENE, TREE_SLOTS, depthScale } from "@/lib/layout";
 import { landFor, SKIES } from "@/lib/palette";
 import { PlantArt, PlantDefs } from "./PlantArt";
 import { TreeArt } from "./TreeArt";
 import { Greenhouse, SeedPot } from "./Greenhouse";
+import { Cumulus, Cypress, FlowerMass, ForegroundBokeh, FountainArt, FrameBranches, RoseArch } from "./SceneArt";
 
 export type Pick = { kind: "plant" | "tree" | "seed"; id: string };
 
@@ -45,6 +46,8 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
     ...placeItems(garden.plants, PLANT_SLOTS).map((p) => ({ ...p, kind: "plant" as const })),
     ...placeItems(garden.trees, TREE_SLOTS).map((p) => ({ ...p, kind: "tree" as const })),
     ...(lush ? lushSpots().map((s, i) => ({ ...s, kind: "wild" as const, i })) : []),
+    ...flowerMassSpots().map((s, i) => ({ ...s, kind: "mass" as const, i })),
+    ...ARCH_SPOTS.map((s, i) => ({ ...s, kind: "arch" as const, i })),
   ].sort((a, b) => a.y - b.y);
 
   const isOn = (kind: Pick["kind"], id: string) => selected?.kind === kind && selected.id === id;
@@ -96,10 +99,36 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
           <stop offset="1" stopColor={night ? "#8A8370" : "#DCCDA8"} />
         </linearGradient>
         <radialGradient id="pond" cx="0.45" cy="0.35" r="0.75">
-          <stop offset="0" stopColor={night ? "#56638A" : "#DDE9E6"} />
-          <stop offset="0.55" stopColor={night ? "#38446A" : "#A9C3C1"} />
-          <stop offset="1" stopColor={night ? "#283152" : "#7FA2A2"} />
+          <stop offset="0" stopColor={night ? "#56638A" : "#EAF6F3"} />
+          <stop offset="0.55" stopColor={night ? "#38446A" : "#A6D6D4"} />
+          <stop offset="1" stopColor={night ? "#283152" : "#6FAAB0"} />
         </radialGradient>
+        <linearGradient id="marble" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#E2DACB" />
+          <stop offset="0.45" stopColor="#FFFDF8" />
+          <stop offset="1" stopColor="#D3C9B6" />
+        </linearGradient>
+        <linearGradient id="marble-top" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFDF8" />
+          <stop offset="1" stopColor="#ECE5D7" />
+        </linearGradient>
+        <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={sky.bottom} stopOpacity="0" />
+          <stop offset="0.6" stopColor={sky.bottom} stopOpacity={night ? 0.15 : 0.55} />
+          <stop offset="1" stopColor={sky.bottom} stopOpacity="0" />
+        </linearGradient>
+        <filter id="cloud-soft" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2.5" />
+        </filter>
+        <filter id="far-blur" x="-5%" y="-20%" width="110%" height="140%">
+          <feGaussianBlur stdDeviation="1.6" />
+        </filter>
+        <filter id="frame-blur" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1.8" />
+        </filter>
+        <filter id="bokeh" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="10" />
+        </filter>
         <linearGradient id="bark" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#8A7258" />
           <stop offset="1" stopColor="#5E4C3A" />
@@ -148,11 +177,10 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
       {night && <circle cx={sx + 15} cy={sy - 9} r={sr * 0.88} fill={sky.top} />}
 
       {/* 구름 */}
-      <g fill="#FFFFFF" opacity={night ? 0.08 : 0.55} filter="url(#soft)">
-        <ellipse cx="420" cy="120" rx="120" ry="22" />
-        <ellipse cx="480" cy="104" rx="70" ry="20" />
-        <ellipse cx="760" cy="190" rx="140" ry="18" />
-      </g>
+      <Cumulus x={760} y={150} s={1.25} dim={night} />
+      <Cumulus x={420} y={110} s={0.8} dim={night} />
+      <Cumulus x={1120} y={210} s={0.9} dim={night} />
+      <Cumulus x={120} y={220} s={0.6} dim={night} />
 
       {/* 햇살 줄기 */}
       {sky.light > 0.3 && (
@@ -170,7 +198,8 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
         </g>
       )}
 
-      {/* 먼 언덕과 숲 */}
+      {/* 먼 언덕과 숲 (멀수록 흐리고 푸르스름하게) */}
+      <g filter="url(#far-blur)">
       <path d="M0 300 C 140 250 260 262 380 286 C 520 312 600 240 760 248 C 900 256 980 300 1200 270 L1200 420 L0 420Z" fill={land.hillFar} />
       {/* 숲 가장자리: 작은 나무 실루엣을 겹겹이 */}
       <g fill={land.canopy[2]} opacity="0.32">
@@ -181,11 +210,26 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
           return <path key={i} d={`M${x - 13} ${base} Q ${x - 12} ${base - h * 0.8} ${x} ${base - h} Q ${x + 12} ${base - h * 0.8} ${x + 13} ${base}Z`} />;
         })}
       </g>
+      {[
+        [470, 336, 190], [506, 338, 130], [300, 340, 120], [1100, 330, 150], [1140, 334, 100], [80, 336, 110],
+      ].map(([x, y, h], i) => (
+        <Cypress key={i} x={x} y={y} h={h} color={land.canopy[2]} />
+      ))}
+      </g>
+      <rect y="200" width={SCENE.width} height="200" fill="url(#haze)" />
       <path d="M0 340 C 180 300 300 330 470 340 C 640 350 760 318 940 330 C 1060 338 1140 320 1200 326 L1200 440 L0 440Z" fill={land.hillMid} />
       <rect y="300" width={SCENE.width} height="90" fill="url(#mist)" />
 
       {/* 들판 */}
       <path d="M0 380 C 200 366 420 376 600 372 C 800 368 1000 378 1200 370 L1200 720 L0 720Z" fill="url(#meadow)" />
+      {/* 잔디에 내려앉은 햇빛과 그늘 */}
+      <g filter="url(#softer)" style={{ pointerEvents: "none" }}>
+        <ellipse cx="640" cy="620" rx="280" ry="46" fill="#F6F3B4" opacity={night ? 0.05 : 0.38} />
+        <ellipse cx="240" cy="440" rx="220" ry="26" fill="#F6F3B4" opacity={night ? 0.04 : 0.3} />
+        <ellipse cx="1010" cy="520" rx="180" ry="30" fill="#F6F3B4" opacity={night ? 0.04 : 0.28} />
+        <ellipse cx="120" cy="700" rx="200" ry="40" fill="#2F4A2A" opacity="0.14" />
+        <ellipse cx="1110" cy="700" rx="200" ry="40" fill="#2F4A2A" opacity="0.14" />
+      </g>
       <g stroke={land.meadowDeep} strokeWidth="1.2" opacity="0.45" fill="none">
         {Array.from({ length: 60 }, (_, i) => {
           const x = (i * 211) % 1200;
@@ -216,26 +260,6 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
           ))}
         </g>
       )}
-      {/* 정원 가장자리 덤불 */}
-      {[
-        [30, 398, 1], [250, 392, 0.8], [470, 388, 0.7], [700, 392, 0.75], [1180, 408, 1], [1080, 400, 0.8],
-      ].map(([x, y, k], i) => (
-        <g key={`b${i}`} transform={`translate(${x} ${y}) scale(${k})`}>
-          <ellipse cx="0" cy="2" rx="46" ry="7" fill="#3E4227" opacity="0.12" />
-          <circle cx="-22" cy="-12" r="18" fill={land.canopy[2]} />
-          <circle cx="18" cy="-14" r="20" fill={land.canopy[1]} />
-          <circle cx="-2" cy="-24" r="20" fill={land.canopy[1]} />
-          <circle cx="-8" cy="-30" r="12" fill={land.canopy[0]} />
-          {land.blossom && (
-            <g fill={land.blossom}>
-              <circle cx="-14" cy="-28" r={winter ? 7 : 2.4} opacity={winter ? 0.9 : 1} />
-              <circle cx="10" cy="-22" r="2" />
-              <circle cx="22" cy="-10" r="2.2" />
-            </g>
-          )}
-        </g>
-      ))}
-
       {/* 온실과 씨앗 */}
       <g transform={`translate(${GREENHOUSE.x} ${GREENHOUSE.y}) scale(0.88)`}>
         <Greenhouse night={night} winter={winter}>
@@ -272,49 +296,27 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
         <ellipse cx="916" cy="406" rx="8" ry="3" />
       </g>
 
-      {/* 연못 */}
-      <g>
-        <ellipse cx="378" cy="544" rx="182" ry="64" fill="#7C8B6A" opacity="0.5" />
-        <ellipse cx="378" cy="540" rx="172" ry="58" fill="url(#pond)" />
-        <ellipse cx="340" cy="526" rx="90" ry="14" fill="#FFFFFF" opacity={night ? 0.08 : 0.35} filter="url(#soft)" />
-        {sky.stars && <circle cx="430" cy="548" r="12" fill="#F3EED9" opacity="0.35" filter="url(#soft)" />}
-        <g stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" opacity="0.7">
-          <path className="g-shimmer" d="M280 552 l 40 0" />
-          <path className="g-shimmer" style={{ animationDelay: "1.4s" }} d="M400 572 l 54 0" />
-          <path className="g-shimmer" style={{ animationDelay: "2.6s" }} d="M330 582 l 28 0" />
-        </g>
-        {/* 수련 잎과 꽃 */}
-        {[
-          [300, 560, 16], [452, 532, 13], [356, 584, 11], [486, 566, 9],
-        ].map(([x, y, r], i) => (
-          <g key={i} transform={`translate(${x} ${y})`}>
-            <path d={`M0 0 L${r} ${-r * 0.15} A ${r} ${r * 0.42} 0 1 1 ${r} ${r * 0.12}Z`} fill="#88A774" />
-            {i % 2 === 0 && (
-              <g transform={`translate(${-r * 0.2} ${-3})`}>
-                <ellipse rx="5" ry="2.6" fill="#F2CFCF" />
-                <ellipse rx="3" ry="3.4" cy="-1.5" fill="#F6DEDB" />
-                <circle r="1.2" cy="-1.8" fill="#E9C46A" />
-              </g>
-            )}
-          </g>
-        ))}
-        {/* 물가 돌과 갈대 */}
-        <g fill={night ? "#7D7A6C" : "#CFC6B0"}>
-          <ellipse cx="216" cy="560" rx="18" ry="9" />
-          <ellipse cx="238" cy="580" rx="12" ry="6" />
-          <ellipse cx="536" cy="548" rx="16" ry="8" />
-          <ellipse cx="300" cy="600" rx="14" ry="6" />
-          <ellipse cx="470" cy="598" rx="20" ry="7" />
-        </g>
-        <g stroke="#7E8F5C" strokeWidth="2" strokeLinecap="round" fill="none" className="g-sway">
-          <path d="M546 540 q 2 -40 -4 -64 M554 542 q 4 -30 10 -52 M538 544 q -4 -26 -12 -40" />
-          <ellipse cx="542" cy="476" rx="2.6" ry="9" fill="#8A6A48" stroke="none" />
-          <ellipse cx="564" cy="490" rx="2.4" ry="8" fill="#8A6A48" stroke="none" />
-        </g>
+      {/* 대리석 분수 */}
+      <g transform={`translate(${FOUNTAIN.x} ${FOUNTAIN.y})`}>
+        <FountainArt night={night} />
       </g>
 
       {/* 나무와 꽃: 먼 것부터 */}
       {things.map((t) => {
+        if (t.kind === "mass") {
+          return (
+            <g key={`m${t.i}`} transform={`translate(${t.x} ${t.y}) scale(${depthScale(t.y) * 1.05})`}>
+              <FlowerMass v={t.v} land={land} />
+            </g>
+          );
+        }
+        if (t.kind === "arch") {
+          return (
+            <g key={`a${t.i}`} transform={`translate(${t.x} ${t.y}) scale(${depthScale(t.y) * 0.95})`}>
+              <RoseArch land={land} />
+            </g>
+          );
+        }
         if (t.kind === "wild") {
           // 고를 수 없는 들꽃: 감정 여덟 가지를 돌려 가며 만개로
           return (
@@ -369,6 +371,10 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
           return <path key={i} className="g-sway" style={{ animationDelay: `${-(i % 5)}s` }} d={`M${x} 720 q ${-4} ${-h * 0.6} ${-10 + (i % 3) * 8} ${-h} q 8 ${h * 0.5} 6 ${h}Z M${x + 8} 720 q 4 ${-h * 0.5} 12 ${-h * 0.8} q -4 ${h * 0.5} -6 ${h * 0.8}Z`} opacity="0.85" />;
         })}
       </g>
+
+      {/* 카메라 앞: 드리운 가지와 흐릿한 꽃 */}
+      <FrameBranches land={land} width={SCENE.width} />
+      <ForegroundBokeh width={SCENE.width} height={SCENE.height} />
 
       {/* 날리는 꽃잎·잎·눈, 떠다니는 빛 */}
       <g style={{ pointerEvents: "none" }}>

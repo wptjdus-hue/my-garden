@@ -80,6 +80,10 @@ body {
 .g-ray { animation: ray 7s ease-in-out infinite; }
 .g-shimmer { animation: shimmer 5s ease-in-out infinite; }
 .g-twinkle { animation: twinkle 3.5s ease-in-out infinite; }
+@keyframes fall { to { stroke-dashoffset: -28; } }
+@keyframes ripple { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(1.4); opacity: 0; } }
+.g-fall { stroke-dasharray: 7 7; animation: fall 0.9s linear infinite; }
+.g-ripple { transform-box: fill-box; transform-origin: center; animation: ripple 3.6s ease-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 .g-breathe { animation: breathe 3s ease-in-out infinite; }
 
@@ -90,7 +94,7 @@ body {
 .g-pick:focus-visible .g-ring { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .g-drift, .g-mote, .g-sway, .g-ray, .g-shimmer, .g-twinkle, .g-breathe { animation: none; }
+  .g-drift, .g-mote, .g-sway, .g-ray, .g-shimmer, .g-twinkle, .g-breathe, .g-fall, .g-ripple { animation: none; }
   .g-pick .g-lift { transition: none; }
 }
 

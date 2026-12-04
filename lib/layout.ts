@@ -81,3 +81,39 @@ export function lushSpots(cols = 16, rows = 7): Slot[] {
   }
   return spots;
 }
+
+// ── 정원의 뼈대: 장미 아치 · 꽃 덩어리 자리 (모든 정원에 늘 있는 장식) ──
+export const FOUNTAIN = { x: 378, y: 540 } as const;
+
+// 오솔길을 가로지르는 장미 아치 두 개 (가까운 것 · 먼 것)
+export const ARCH_SPOTS: Slot[] = [
+  { x: 790, y: 560 },
+  { x: 896, y: 446 },
+];
+
+export interface MassSpot extends Slot {
+  v: number; // 꽃 색 묶음
+}
+
+// 오솔길 양쪽 가장자리, 분수 둘레, 뒤쪽 울타리를 따라 꽃 덩어리를 둔다.
+export function flowerMassSpots(): MassSpot[] {
+  const spots: MassSpot[] = [];
+  let v = 0;
+  for (let y = 412; y <= 712; y += 34) {
+    const left = 540 + (720 - y) * (372 / 328);
+    const right = 720 + (720 - y) * (228 / 328);
+    spots.push({ x: Math.round(left - 26), y, v: v++ }, { x: Math.round(right + 26), y: y + 10, v: v++ });
+  }
+  for (let a = 0; a < 360; a += 30) {
+    const rad = (a * Math.PI) / 180;
+    const x = Math.round(FOUNTAIN.x + 205 * Math.cos(rad));
+    const y = Math.round(FOUNTAIN.y + 70 * Math.sin(rad));
+    if (!onPath(x, y)) spots.push({ x, y, v: v++ });
+  }
+  for (let x = 20; x < 1200; x += 64) {
+    const y = 394 + ((x * 7) % 9);
+    if (x > 812 && x < 1048) continue; // 온실 앞은 비운다
+    if (!onPath(x, y)) spots.push({ x, y, v: v++ });
+  }
+  return spots;
+}

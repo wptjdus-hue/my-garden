@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { depthScale, insidePond, lushSpots, onPath, placeItems, PLANT_SLOTS, SCENE } from "./layout";
+import { ARCH_SPOTS, depthScale, flowerMassSpots, insidePond, lushSpots, onPath, placeItems, PLANT_SLOTS, SCENE } from "./layout";
 import { dim, landFor, LANDS } from "./palette";
 import { EMOTION_KEYS, EMOTIONS } from "./emotions";
 
@@ -89,5 +89,20 @@ describe("lushSpots", () => {
 
   it("같은 입력이면 같은 자리", () => {
     expect(lushSpots()).toEqual(lushSpots());
+  });
+});
+
+describe("flowerMassSpots", () => {
+  it("오솔길 위·연못(분수) 안에는 꽃 덩어리를 두지 않는다", () => {
+    const spots = flowerMassSpots();
+    expect(spots.length).toBeGreaterThan(30);
+    for (const s of spots) {
+      expect(onPath(s.x, s.y)).toBe(false);
+      expect(insidePond(s.x, s.y)).toBe(false);
+    }
+  });
+
+  it("장미 아치는 오솔길을 가로지른다 (가운데가 길 위)", () => {
+    for (const a of ARCH_SPOTS) expect(onPath(a.x, a.y)).toBe(true);
   });
 });

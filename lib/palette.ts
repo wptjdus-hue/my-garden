@@ -21,28 +21,28 @@ export interface LandColors {
 }
 
 export const SKIES: Record<TimeOfDay, SkyColors> = {
-  morning: { top: "#F3DCC8", bottom: "#FBF3E4", glow: "#FFE9B8", light: 0.9, stars: false },
-  day: { top: "#CFE0DD", bottom: "#F7F1E3", glow: "#FFF3CF", light: 0.7, stars: false },
+  morning: { top: "#B9D5EA", bottom: "#FBF0DA", glow: "#FFEDBE", light: 0.95, stars: false },
+  day: { top: "#9FC6E7", bottom: "#F6F1DE", glow: "#FFF6D6", light: 0.85, stars: false },
   dusk: { top: "#C9A7B8", bottom: "#F2CDA8", glow: "#FFC98E", light: 0.8, stars: false },
   night: { top: "#232B45", bottom: "#4C5170", glow: "#E8E4D0", light: 0.15, stars: true },
 };
 
 export const LANDS: Record<Season, LandColors> = {
   spring: {
-    hillFar: "#BFCDB4",
-    hillMid: "#A3B78F",
-    meadow: "#B4C59B",
-    meadowDeep: "#8FA578",
-    canopy: ["#B9CC94", "#8FAB72", "#6B8758"],
+    hillFar: "#B7CDBA",
+    hillMid: "#9DBE84",
+    meadow: "#BCD27E",
+    meadowDeep: "#7FA35A",
+    canopy: ["#CADC88", "#8DB062", "#5F8648"],
     blossom: "#F2CFCF",
     particle: "#F4D4D2",
   },
   summer: {
-    hillFar: "#AEC2A4",
-    hillMid: "#8BA67A",
-    meadow: "#9DB580",
-    meadowDeep: "#78955F",
-    canopy: ["#9CB878", "#748F5A", "#566F45"],
+    hillFar: "#A9C4AE",
+    hillMid: "#86AE70",
+    meadow: "#A6C76E",
+    meadowDeep: "#6E9650",
+    canopy: ["#B6D374", "#77A04F", "#4E7A3E"],
     blossom: null,
     particle: "#FFF6D6",
   },

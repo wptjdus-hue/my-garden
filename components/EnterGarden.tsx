@@ -50,8 +50,8 @@ export function EnterGarden({ scene, children }: { scene: ReactNode; children: R
         {/* 문 너머의 정원 */}
         {/* 문 너머가 가까이 무성하게 보이도록 정원을 크게 */}
         <div className="absolute inset-0 origin-[50%_70%] scale-[1.45]">{scene}</div>
-        {/* 신비로운 저녁빛 */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#3d3552]/35 via-transparent to-[#2f3a2c]/30" />
+        {/* 글자가 읽히도록 하늘 위쪽만 살짝 짙게 */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2c4a63]/30 via-transparent to-[#2f3a2c]/25" />
 
         {/* 아치·생울타리·철문 */}
         <div className="absolute left-1/2 top-0 -translate-x-1/2" style={{ width: SQUARE, height: SQUARE }}>
