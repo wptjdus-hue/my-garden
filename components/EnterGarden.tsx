@@ -1,55 +1,82 @@
 "use client";
-// 첫 화면의 '정원에 들어가기'. 누르면 그림이 살짝 다가오며 빛 그라데이션이 화면을 덮고,
-// 다 덮이면 정원으로 넘어간다. 정원 쪽에서는 같은 빛이 걷히며 장면이 나타난다(.enter-veil).
+// 첫 화면: 신비로운 정원 앞의 돌 아치와 철문. 화면 어디든 누르거나 터치하면
+// ① 철문 두 짝이 안쪽으로 열리고 ② 문 안으로 다가가며 ③ 빛이 화면을 덮은 뒤 정원으로 넘어간다.
+// 정원 화면에서는 같은 빛이 걷히며 장면이 나타난다(.veil-out).
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { GateDoor, GateWall } from "./GardenGate";
 
-const DURATION = 1100; // 빛이 화면을 다 덮는 시간(ms). globals.css 의 veil-in 과 같게.
+// 시간표(ms): 문 열기 → 다가가기 → 빛 덮기 → 넘어가기
+const T = { zoom: 700, veil: 1700, go: 2800 };
+// 문과 벽은 화면 너비·높이 중 큰 쪽을 한 변으로 하는 정사각형 위에 그린다(위쪽 맞춤).
+const SQUARE = "max(100vw, 100dvh)";
 
 export function EnterGarden({ scene, children }: { scene: ReactNode; children: ReactNode }) {
   const router = useRouter();
-  const [entering, setEntering] = useState(false);
+  const [phase, setPhase] = useState<"closed" | "opening" | "zooming" | "veil">("closed");
 
-  // 버튼을 누르기 전에 정원 화면을 미리 받아 둬, 전환이 끊기지 않게 한다.
+  // 문을 열기 전에 정원 화면을 미리 받아 둬, 넘어갈 때 끊기지 않게 한다.
   useEffect(() => {
     router.prefetch("/garden");
   }, [router]);
 
-  function enter() {
-    if (entering) return;
-    setEntering(true);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => router.push("/garden"), reduce ? 0 : DURATION);
+  function open() {
+    if (phase !== "closed") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      router.push("/garden");
+      return;
+    }
+    setPhase("opening");
+    window.setTimeout(() => setPhase("zooming"), T.zoom);
+    window.setTimeout(() => setPhase("veil"), T.veil);
+    window.setTimeout(() => router.push("/garden"), T.go);
   }
 
+  const isOpen = phase !== "closed";
+  const zoom = phase === "zooming" || phase === "veil";
+  const door = "absolute top-0 h-full w-1/2 transition-transform duration-[1800ms] ease-[cubic-bezier(0.65,0,0.25,1)] [backface-visibility:visible]";
+
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-paper">
-      {/* 전체 화면 정원 그림 */}
-      <div className={`absolute inset-0 transition-transform ease-in duration-[1400ms] ${entering ? "scale-110" : "scale-100"}`}>
-        {/* 좁은 세로 화면에서는 그림 높이를 화면에 맞추고, 하늘보다 온실·오솔길 쪽이 보이게 옮긴다 */}
-        <div className="absolute inset-y-0 left-1/2 w-[166.7dvh] -translate-x-[68%] md:left-0 md:w-full md:translate-x-0">{scene}</div>
+    <div className="relative h-dvh w-full overflow-hidden bg-[#2f3a2c]">
+      {/* 무대: 다가갈 때 아치 가운데를 향해 커진다 */}
+      <div
+        className="absolute inset-0 transition-transform duration-[2000ms] ease-in"
+        style={{ transform: zoom ? "scale(2.6)" : "scale(1)", transformOrigin: `50% calc(${SQUARE} * 0.55)` }}
+      >
+        {/* 문 너머의 정원 */}
+        <div className="absolute inset-0">{scene}</div>
+        {/* 신비로운 저녁빛 */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#3d3552]/35 via-transparent to-[#2f3a2c]/30" />
+
+        {/* 아치·생울타리·철문 */}
+        <div className="absolute left-1/2 top-0 -translate-x-1/2" style={{ width: SQUARE, height: SQUARE }}>
+          <GateWall open={isOpen} />
+          <div className="absolute" style={{ left: "33%", top: "26%", width: "34%", height: "74%", perspective: "1800px" }}>
+            <div className={`${door} left-0 origin-left`} style={{ transform: isOpen ? "rotateY(-105deg)" : "rotateY(0deg)" }}>
+              <GateDoor side="left" />
+            </div>
+            <div className={`${door} right-0 origin-right`} style={{ transform: isOpen ? "rotateY(105deg)" : "rotateY(0deg)" }}>
+              <GateDoor side="right" />
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* 글자가 잘 읽히도록 아래쪽을 종이빛으로 */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-paper/90 via-paper/10 to-transparent" />
+      {/* 화면 전체가 문 여는 단추 */}
+      <button type="button" onClick={open} disabled={isOpen} aria-label="정원 문을 열고 들어가기" className="absolute inset-0 z-10 cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-gold/60" />
 
-      <div className={`absolute inset-x-0 bottom-0 flex flex-col items-center px-6 pb-[max(4rem,env(safe-area-inset-bottom))] text-center transition-opacity duration-500 ${entering ? "opacity-0" : "opacity-100"}`}>
+      {/* 이름과 안내 (누르는 데 방해되지 않게 pointer-events-none) */}
+      <div className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center px-6 pt-[max(2.5rem,env(safe-area-inset-top))] text-center transition-opacity duration-700 ${isOpen ? "opacity-0" : "opacity-100"}`}>
         {children}
-        <button
-          type="button"
-          onClick={enter}
-          disabled={entering}
-          className="group mt-8 inline-flex items-center gap-2 rounded-full border border-white/60 bg-olive-deep/90 px-8 py-3.5 font-serif text-base text-paper shadow-[0_18px_40px_-14px_rgba(77,81,51,0.9)] backdrop-blur transition hover:bg-olive-deep"
-        >
-          정원에 들어가기
-          <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
-            →
-          </span>
-        </button>
       </div>
+      <p className={`pointer-events-none absolute inset-x-0 bottom-[max(2.5rem,env(safe-area-inset-bottom))] z-20 text-center transition-opacity duration-500 ${isOpen ? "opacity-0" : "opacity-100"}`}>
+        <span className="g-breathe inline-block rounded-full bg-[#2e3226]/60 px-5 py-2 font-serif text-sm tracking-[0.2em] text-[#fff4d6] backdrop-blur-sm">
+          문을 눌러 정원으로
+        </span>
+      </p>
 
-      {/* 들어갈 때 화면을 덮는 빛 */}
-      {entering && <div aria-hidden="true" className="veil veil-in pointer-events-none absolute inset-0 z-50" />}
+      {/* 마지막에 화면을 덮는 빛 */}
+      {phase === "veil" && <div aria-hidden="true" className="veil veil-in pointer-events-none absolute inset-0 z-50" />}
     </div>
   );
 }
