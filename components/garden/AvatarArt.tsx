@@ -17,7 +17,7 @@ const LIGHT_FUR = "#FFF3E4";
 const EAR_INNER = "#F2B4A8";
 const DARK = "#4A3B35";
 
-function Ears({ animal, fur }: Pick<Props, "animal" | "fur">) {
+export function Ears({ animal, fur }: Pick<Props, "animal" | "fur">) {
   switch (animal) {
     case "rabbit":
       return (
