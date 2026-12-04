@@ -13,7 +13,7 @@ export function VisitScene({ style, name, decor }: { style: VisitStyle; name?: s
       <h2 className="mt-2 font-serif text-2xl">{scene.title}</h2>
       <p className="mb-4 mt-1 text-sm text-ink-soft">{scene.note}</p>
       <GardenWalk key={style} garden={{ ...scenery, name: scene.title }} now={new Date(SAMPLE_NOW)} season={scene.season} time={scene.time}
-        painted={scene.painted} birds host={GARDEN_HOSTS[style]} avatarName={name} sharedDecor={decor} />
+        painted={scene.painted} lush={scene.lush} birds host={GARDEN_HOSTS[style]} avatarName={name} sharedDecor={decor} />
     </>
   );
 }

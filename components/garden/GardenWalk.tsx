@@ -24,6 +24,7 @@ interface Props {
   season: Season;
   time: TimeOfDay;
   painted?: boolean;
+  lush?: boolean;
   selected?: Pick | null;
   onSelect?: (pick: Pick) => void;
   onSecret?: () => void;

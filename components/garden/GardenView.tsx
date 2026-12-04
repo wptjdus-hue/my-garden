@@ -99,7 +99,8 @@ export function GardenView({ garden, initialPick, gardenerName, entries }: { gar
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-6 sm:px-6 md:pb-16 md:pt-10 lg:px-8">
       {welcome.ready && welcome.choice === "new" && (
-        <WelcomeChoice initial={avatarLook.choice} onDone={(avatar) => avatarLook.choose(avatar) && welcome.choose("done")} />
+        <WelcomeChoice initial={avatarLook.choice} initialStyle={preference.choice}
+          onDone={(avatar, gardenStyleId) => avatarLook.choose(avatar) && preference.choose(gardenStyleId) && welcome.choose("done")} />
       )}
       {/* 머리말 */}
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -130,7 +131,7 @@ export function GardenView({ garden, initialPick, gardenerName, entries }: { gar
               {styleError && <p role="alert" className="mt-1 text-sm">{GARDEN_STYLE_COPY.error}</p>}
             </div>
           )}
-          <GardenWalk key={preference.choice} garden={garden} now={now} season={season} time={time} painted={style.painted} birds canDecorate avatarName={gardenerName ?? undefined} selected={pick}
+          <GardenWalk key={preference.choice} garden={garden} now={now} season={season} time={time} painted={style.painted} lush={style.lush} birds canDecorate avatarName={gardenerName ?? undefined} selected={pick}
             onSelect={select} onSecret={() => setSecretOpen(true)} />
           <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-beige/70 bg-paper/70 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
             <Segmented label="계절" value={seasonChoice} options={SEASONS} names={SEASON_LABELS} onChange={setSeasonPick} />
