@@ -94,7 +94,7 @@ export function PlantCloseup({ garden, pick, now, water, onClose }: { garden: Ga
           )}
           {pick.kind === "plant" && water && water.pouring(pick.id) > 0 && (
             <svg key={water.pouring(pick.id)} viewBox="-120 -200 240 210" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
-              <WaterPour />
+              <WaterPour faceY={-95} faceSize={2.6} />
             </svg>
           )}
         </figure>

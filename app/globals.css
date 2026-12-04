@@ -129,25 +129,31 @@ body {
 .chest-glow { animation: chest-glow 2.4s ease forwards; }
 
 /* ── 물 주기 ── */
-@keyframes pour-life { 0% { opacity: 0; } 12%, 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pour-life { 0% { opacity: 0; } 6%, 88% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes can-tilt {
   0% { transform: translate(-16px, 10px) rotate(0); }
   25%, 85% { transform: translate(0, 0) rotate(26deg); }
-  100% { transform: translate(-10px, 6px) rotate(0); }
+  90% { transform: translate(-10px, 6px) rotate(0); opacity: 1; }
+  100% { transform: translate(-10px, 6px) rotate(0); opacity: 0; }
 }
+@keyframes smile-pop { 0% { opacity: 0; transform: scale(0.3); } 18% { opacity: 1; transform: scale(1.25); } 32% { transform: scale(1); } 70% { transform: scale(1.06) rotate(-4deg); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes heart-up { 0% { opacity: 0; transform: translateY(6px) scale(0.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px) scale(1.1); } }
 @keyframes drop-fall {
   0% { transform: translate(0, 0); opacity: 0; }
   12% { opacity: 1; }
   100% { transform: translate(14px, 84px); opacity: 0; }
 }
 @keyframes splash { 0% { transform: scale(0.3); opacity: 0.9; } 100% { transform: scale(1.4); opacity: 0; } }
-.water-pour { animation: pour-life 2.4s ease forwards; }
+.water-pour { animation: pour-life 3.6s ease forwards; }
 .water-can { animation: can-tilt 2.4s ease forwards; transform-box: fill-box; transform-origin: 85% 50%; }
 .water-drop { opacity: 0; animation: drop-fall 0.8s ease-in 3 forwards; }
+.water-smile { opacity: 0; transform-box: fill-box; transform-origin: center; animation: smile-pop 2.4s ease 0.9s forwards; }
+.water-heart { opacity: 0; animation: heart-up 1.3s ease-out 2 forwards; }
 .water-splash { transform-box: fill-box; transform-origin: center; opacity: 0; animation: splash 0.9s ease-out 0.9s 2 forwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .water-can, .water-drop, .water-splash { animation: none; }
+  .water-can, .water-drop, .water-splash, .water-heart { animation: none; }
+  .water-smile { animation: none; opacity: 1; }
   .chest-key, .chest-lid, .chest-glow { animation-duration: 0.01s; }
   .g-drift, .g-mote, .g-sway, .g-ray, .g-shimmer, .g-twinkle, .g-breathe, .g-fall, .g-ripple, .g-bob, .g-bob-high, .g-flutter { animation: none; }
   .g-pick .g-lift { transition: none; }
