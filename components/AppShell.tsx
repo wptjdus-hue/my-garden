@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BRAND } from "@/lib/brand";
+import { AccountMenu } from "./AccountMenu";
 
 type NavKey = "garden" | "record" | "explore" | "library";
 
@@ -78,9 +79,7 @@ export function AppShell({ active, children }: { active: NavKey; children: React
               ),
             )}
           </nav>
-          <span aria-disabled="true" className="rounded-full border border-beige px-4 py-1.5 text-sm text-ink-faint" title="2단계에서 열려요">
-            로그인
-          </span>
+          <AccountMenu />
         </div>
       </header>
 
