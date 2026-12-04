@@ -16,6 +16,9 @@ import {
 } from "@/lib/garden";
 import { SAMPLE_NOW } from "@/lib/sample-garden";
 import { useGardenPreference } from "@/hooks/useGardenPreference";
+import { useAvatarChoice } from "@/hooks/useAvatarChoice";
+import { useWelcome } from "@/hooks/useWelcome";
+import { WelcomeChoice } from "./WelcomeChoice";
 import { gardenStyle, VISIT_STYLES } from "@/lib/visit-gardens";
 import { useGardenClock } from "@/hooks/useGardenClock";
 import type { Pick } from "./GardenScene";
@@ -59,6 +62,8 @@ export function GardenView({ garden, initialPick, gardenerName, entries }: { gar
   const preference = useGardenPreference("style", gardenStyle);
   const style = VISIT_STYLES[preference.choice];
   const [styleError, setStyleError] = useState(false);
+  const avatarLook = useAvatarChoice();
+  const welcome = useWelcome();
   const [seasonPick, setSeasonPick] = useState<Season | null>();
   const [timePick, setTimePick] = useState<TimeOfDay | null>();
   const seasonChoice = seasonPick === undefined ? (style.painted ? null : style.season) : seasonPick;
@@ -93,6 +98,9 @@ export function GardenView({ garden, initialPick, gardenerName, entries }: { gar
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-6 sm:px-6 md:pb-16 md:pt-10 lg:px-8">
+      {welcome.ready && welcome.choice === "new" && (
+        <WelcomeChoice initial={avatarLook.choice} onDone={(avatar) => avatarLook.choose(avatar) && welcome.choose("done")} />
+      )}
       {/* 머리말 */}
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>

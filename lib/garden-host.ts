@@ -1,6 +1,6 @@
 import type { VisitStyle } from "./visit-gardens";
 
-export type Animal = "rabbit" | "bear" | "squirrel" | "cat";
+export type Animal = "rabbit" | "bear" | "squirrel" | "cat" | "fox" | "panda";
 export type ResidentActivity = "tea" | "watering" | "watching";
 
 export interface GardenHost {
