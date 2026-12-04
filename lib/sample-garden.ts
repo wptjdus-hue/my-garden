@@ -1,6 +1,8 @@
 // 1단계(로그인 전)에서 정원 화면을 보여 주기 위한 예시 정원.
 // 3단계부터는 Supabase 에 저장된 내 정원으로 바뀐다.
 import type { Garden } from "./garden";
+import { EMOTION_KEYS } from "./emotions";
+import { PLANT_SLOTS, TREE_SLOTS } from "./layout";
 
 export const SAMPLE_GARDEN: Garden = {
   name: "고요한 아침의 정원",
@@ -34,3 +36,18 @@ export const SAMPLE_GARDEN: Garden = {
 
 // 서버가 그릴 때와 브라우저가 그릴 때 같은 그림이 나오도록, 시각을 알기 전에 쓰는 기준 시각.
 export const SAMPLE_NOW = "2026-12-03T10:00:00+09:00";
+
+// 첫 화면 문 너머로 보이는 무성한 정원: 모든 자리에 다 자란 꽃과 나무.
+const day = (i: number) => `2026-01-${String(i + 1).padStart(2, "0")}T00:00:00+09:00`;
+export const LUSH_GARDEN: Garden = {
+  ...SAMPLE_GARDEN,
+  plants: PLANT_SLOTS.map((_, i) => ({
+    id: `lush-p${i}`,
+    emotion: EMOTION_KEYS[i % EMOTION_KEYS.length],
+    note: "",
+    plantedAt: day(i),
+    tendCount: 9,
+    isPublic: false,
+  })),
+  trees: TREE_SLOTS.map((_, i) => ({ id: `lush-t${i}`, title: "", story: "", plantedAt: day(i), isPublic: false })),
+};

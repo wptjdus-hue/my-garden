@@ -1,9 +1,9 @@
 // 정원 한 장면을 그린다: 하늘 → 언덕 → 들판 → 온실·오솔길·연못 → 나무와 꽃 → 날리는 빛.
 // 그림만 맡고, 무엇을 골랐는지는 부모(GardenView)가 가진다.
 import type { KeyboardEvent, ReactNode } from "react";
-import { EMOTIONS } from "@/lib/emotions";
+import { EMOTIONS, EMOTION_KEYS } from "@/lib/emotions";
 import { growthStage, type Garden, type Season, type TimeOfDay } from "@/lib/garden";
-import { placeItems, PLANT_SLOTS, SCENE, TREE_SLOTS, depthScale } from "@/lib/layout";
+import { lushSpots, placeItems, PLANT_SLOTS, SCENE, TREE_SLOTS, depthScale } from "@/lib/layout";
 import { landFor, SKIES } from "@/lib/palette";
 import { PlantArt, PlantDefs } from "./PlantArt";
 import { TreeArt } from "./TreeArt";
@@ -20,6 +20,7 @@ interface Props {
   onSelect?: (p: Pick) => void;
   decorative?: boolean; // 첫 화면 배경처럼 고를 수 없게 그릴 때
   cover?: boolean; // 화면을 가득 채우기 (넘치는 가장자리는 잘라 냄)
+  lush?: boolean; // 들꽃을 빽빽하게 더 심어 무성하게 (첫 화면 문 너머)
 }
 
 const GREENHOUSE = { x: 930, y: 392 };
@@ -33,7 +34,7 @@ const SUN: Record<TimeOfDay, [number, number, number]> = {
 // 같은 id 는 늘 같은 흔들림 박자
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
 
-export function GardenScene({ garden, now, season, time, selected, onSelect, decorative = false, cover = false }: Props) {
+export function GardenScene({ garden, now, season, time, selected, onSelect, decorative = false, cover = false, lush = false }: Props) {
   const sky = SKIES[time];
   const land = landFor(season, time);
   const night = time === "night";
@@ -43,6 +44,7 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
   const things = [
     ...placeItems(garden.plants, PLANT_SLOTS).map((p) => ({ ...p, kind: "plant" as const })),
     ...placeItems(garden.trees, TREE_SLOTS).map((p) => ({ ...p, kind: "tree" as const })),
+    ...(lush ? lushSpots().map((s, i) => ({ ...s, kind: "wild" as const, i })) : []),
   ].sort((a, b) => a.y - b.y);
 
   const isOn = (kind: Pick["kind"], id: string) => selected?.kind === kind && selected.id === id;
@@ -313,6 +315,14 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
 
       {/* 나무와 꽃: 먼 것부터 */}
       {things.map((t) => {
+        if (t.kind === "wild") {
+          // 고를 수 없는 들꽃: 감정 여덟 가지를 돌려 가며 만개로
+          return (
+            <g key={`w${t.i}`} transform={`translate(${t.x} ${t.y}) scale(${depthScale(t.y) * 0.95})`}>
+              <PlantArt emotion={EMOTION_KEYS[(t.i * 3) % EMOTION_KEYS.length]} stage={3} swayDelay={t.i % 6} />
+            </g>
+          );
+        }
         if (t.kind === "tree") {
           const k = depthScale(t.y) * 0.95;
           return (

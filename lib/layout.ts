@@ -55,3 +55,29 @@ export function placeItems<T extends { plantedAt: string; id: string }>(
   // 가까운 것이 앞에 오도록 위에서 아래 순서로 그린다.
   return placed.sort((a, b) => a.y - b.y);
 }
+
+// ── 무성한 정원(첫 화면 문 너머)용 들꽃 자리 ──
+// 연못과 오솔길, 온실을 피해 격자에 살짝 흔들어 뿌린다. 같은 입력이면 늘 같은 자리.
+export function insidePond(x: number, y: number): boolean {
+  return ((x - 378) / 190) ** 2 + ((y - 540) / 70) ** 2 < 1;
+}
+
+export function onPath(x: number, y: number): boolean {
+  const left = 540 + (720 - y) * (372 / 328);
+  const right = 720 + (720 - y) * (228 / 328);
+  return x > left - 14 && x < right + 14;
+}
+
+export function lushSpots(cols = 16, rows = 7): Slot[] {
+  const spots: Slot[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = Math.round(20 + c * (1160 / (cols - 1)) + (((r * 7 + c * 13) % 9) - 4) * 6);
+      const y = Math.round(410 + r * (300 / (rows - 1)) + (((r * 5 + c * 11) % 7) - 3) * 4);
+      if (insidePond(x, y) || onPath(x, y)) continue;
+      if (x > 800 && x < 1060 && y < 420) continue; // 온실 앞
+      spots.push({ x, y });
+    }
+  }
+  return spots;
+}

@@ -5,6 +5,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { GateDoor, GateWall } from "./GardenGate";
+import { playGateSound } from "@/lib/gate-sound";
+import { useSoundSetting } from "@/hooks/useSoundSetting";
 
 // 시간표(ms): 문 열기 → 다가가기 → 빛 덮기 → 넘어가기
 const T = { zoom: 700, veil: 1700, go: 2800 };
@@ -14,6 +16,7 @@ const SQUARE = "max(100vw, 100dvh)";
 export function EnterGarden({ scene, children }: { scene: ReactNode; children: ReactNode }) {
   const router = useRouter();
   const [phase, setPhase] = useState<"closed" | "opening" | "zooming" | "veil">("closed");
+  const sound = useSoundSetting();
 
   // 문을 열기 전에 정원 화면을 미리 받아 둬, 넘어갈 때 끊기지 않게 한다.
   useEffect(() => {
@@ -22,6 +25,7 @@ export function EnterGarden({ scene, children }: { scene: ReactNode; children: R
 
   function open() {
     if (phase !== "closed") return;
+    if (sound.on) playGateSound(); // 누른 그 순간에 불러야 브라우저가 소리를 허락한다
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       router.push("/garden");
       return;
@@ -44,7 +48,8 @@ export function EnterGarden({ scene, children }: { scene: ReactNode; children: R
         style={{ transform: zoom ? "scale(2.6)" : "scale(1)", transformOrigin: `50% calc(${SQUARE} * 0.55)` }}
       >
         {/* 문 너머의 정원 */}
-        <div className="absolute inset-0">{scene}</div>
+        {/* 문 너머가 가까이 무성하게 보이도록 정원을 크게 */}
+        <div className="absolute inset-0 origin-[50%_70%] scale-[1.45]">{scene}</div>
         {/* 신비로운 저녁빛 */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#3d3552]/35 via-transparent to-[#2f3a2c]/30" />
 
@@ -64,6 +69,20 @@ export function EnterGarden({ scene, children }: { scene: ReactNode; children: R
 
       {/* 화면 전체가 문 여는 단추 */}
       <button type="button" onClick={open} disabled={isOpen} aria-label="정원 문을 열고 들어가기" className="absolute inset-0 z-10 cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-gold/60" />
+
+      {/* 소리 켜기/끄기 (문 여는 단추보다 위) */}
+      <button
+        type="button"
+        onClick={sound.toggle}
+        aria-pressed={sound.on}
+        aria-label={sound.on ? "문 소리 끄기" : "문 소리 켜기"}
+        className={`absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-30 grid h-10 w-10 place-items-center rounded-full bg-[#2e3226]/45 text-[#fff4d6] backdrop-blur-sm transition hover:bg-[#2e3226]/65 ${isOpen ? "opacity-0" : "opacity-100"}`}
+      >
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+          {sound.on ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
+        </svg>
+      </button>
 
       {/* 이름과 안내 (누르는 데 방해되지 않게 pointer-events-none) */}
       <div className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col items-center px-6 pt-[max(2.5rem,env(safe-area-inset-top))] text-center transition-opacity duration-700 ${isOpen ? "opacity-0" : "opacity-100"}`}>

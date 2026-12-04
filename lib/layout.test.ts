@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { depthScale, placeItems, PLANT_SLOTS, SCENE } from "./layout";
+import { depthScale, insidePond, lushSpots, onPath, placeItems, PLANT_SLOTS, SCENE } from "./layout";
 import { dim, landFor, LANDS } from "./palette";
 import { EMOTION_KEYS, EMOTIONS } from "./emotions";
 
@@ -74,5 +74,20 @@ describe("emotions", () => {
       expect(fields).not.toContain("score");
       expect(fields).not.toContain("positive");
     }
+  });
+});
+
+describe("lushSpots", () => {
+  it("연못·오솔길 위에는 꽃을 두지 않는다", () => {
+    const spots = lushSpots();
+    expect(spots.length).toBeGreaterThan(50);
+    for (const s of spots) {
+      expect(insidePond(s.x, s.y)).toBe(false);
+      expect(onPath(s.x, s.y)).toBe(false);
+    }
+  });
+
+  it("같은 입력이면 같은 자리", () => {
+    expect(lushSpots()).toEqual(lushSpots());
   });
 });
