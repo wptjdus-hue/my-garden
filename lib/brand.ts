@@ -148,9 +148,9 @@ export const SECRET_COPY = {
 export const WELCOME_COPY = {
   title: "내 정원을 꾸며 볼까요?",
   avatarTitle: "함께 걸을 친구",
-  avatarHint: "정원을 산책할 때 나를 대신하는 친구예요.",
+  avatarHint: "산책할 때 나를 대신해요.",
   styleTitle: "정원 스타일",
-  styleHint: "둘 다 나중에 언제든 바꿀 수 있어요.",
+  styleHint: "나중에 바꿀 수 있어요.",
   enter: "정원으로 들어가기",
   error: "이 브라우저에 선택을 저장하지 못했어요.",
 } as const;
