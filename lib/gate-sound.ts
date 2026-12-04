@@ -12,18 +12,19 @@ export interface GateSoundEvent {
 }
 
 // 도·미·솔·도 (높은 음) — 문이 열리며 빛이 들 때의 종소리
-export const GATE_ENTRY_MS = 650;
+// 문은 1.8초에 걸쳐 천천히 열리고, 화면 전환(빛 덮기)만 짧게 한다.
+export const GATE_ENTRY_MS = 1700;
 
 export const CHIME_NOTES = [1046.5, 1318.5, 1568, 2093];
 
 export function gateSoundPlan(): GateSoundEvent[] {
   return [
-    { kind: "click", at: 0, dur: 0.06 },
-    { kind: "thud", at: 0.02, dur: 0.16, freq: 82 },
-    { kind: "creak", at: 0.08, dur: 0.35, freq: 118 },
-    { kind: "creak", at: 0.12, dur: 0.34, freq: 141 },
-    { kind: "air", at: 0.32, dur: 0.25 },
-    ...CHIME_NOTES.map((freq, i) => ({ kind: "chime" as const, at: 0.36 + i * 0.047, dur: 0.145, freq })),
+    { kind: "click", at: 0, dur: 0.07 },
+    { kind: "thud", at: 0.02, dur: 0.3, freq: 82 },
+    { kind: "creak", at: 0.12, dur: 1.35, freq: 118 }, // 왼쪽 문
+    { kind: "creak", at: 0.26, dur: 1.2, freq: 141 }, // 오른쪽 문 (조금 늦게, 조금 높게)
+    { kind: "air", at: 0.7, dur: 2.0 },
+    ...CHIME_NOTES.map((freq, i) => ({ kind: "chime" as const, at: 0.85 + i * 0.13, dur: 1.5, freq })),
   ];
 }
 

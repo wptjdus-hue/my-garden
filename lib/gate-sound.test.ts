@@ -10,8 +10,9 @@ describe("gateSoundPlan", () => {
     expect(plan.filter((e) => e.kind === "creak")).toHaveLength(2);
   });
 
-  it("정원으로 넘어가기 전에 소리가 모두 끝난다", () => {
-    for (const e of plan) expect(e.at + e.dur).toBeLessThanOrEqual(GATE_ENTRY_MS / 1000);
+  it("소리는 문이 열리는 동안 시작되고 4초 안에 끝난다", () => {
+    for (const e of plan) expect(e.at).toBeLessThan(GATE_ENTRY_MS / 1000);
+    for (const e of plan) expect(e.at + e.dur).toBeLessThanOrEqual(4);
   });
 
   it("종소리는 낮은 음에서 높은 음으로 차례로", () => {

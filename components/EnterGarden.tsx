@@ -7,7 +7,7 @@ import { GATE_ENTRY_MS, playGateSound } from "@/lib/gate-sound";
 import { useSoundSetting } from "@/hooks/useSoundSetting";
 
 // 시간표(ms): 문 열기 → 빛 덮기 → 넘어가기
-const VEIL_START_MS = 480;
+const VEIL_START_MS = 1500;
 // 문과 벽은 화면 너비·높이 중 큰 쪽을 한 변으로 하는 정사각형 위에 그린다(위쪽 맞춤).
 const SQUARE = "max(112vw, 112dvh)";
 
@@ -39,7 +39,7 @@ export function EnterGarden({ scene, children }: { scene: ReactNode; children: R
   }
 
   const isOpen = phase !== "closed";
-  const door = "absolute top-0 h-full w-1/2 transition-transform duration-[500ms] ease-[cubic-bezier(0.65,0,0.25,1)] [backface-visibility:visible]";
+  const door = "absolute top-0 h-full w-1/2 transition-transform duration-[1800ms] ease-[cubic-bezier(0.65,0,0.25,1)] [backface-visibility:visible]";
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-sage-deep">
