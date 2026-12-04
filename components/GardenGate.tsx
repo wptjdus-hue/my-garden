@@ -37,7 +37,7 @@ function Hedge({ x0, x1, id }: { x0: number; x1: number; id: string }) {
       <path d={d} fill="url(#hedge)" />
       <g clipPath={`url(#${id})`}>
         {leaves.map((l, i) => (
-          <circle key={i} cx={l.x} cy={l.y} r={l.r} fill={["#5E7A4C", "#4A6640", "#6F8A58"][l.c]} opacity="0.55" />
+          <circle key={i} cx={l.x} cy={l.y} r={l.r} fill={["#A1AD87", "#697C65", "#A4AF89"][l.c]} opacity="0.32" />
         ))}
         {leaves
           .filter((_, i) => i % 9 === 0)
@@ -61,14 +61,14 @@ export function GateWall({ open }: { open: boolean }) {
     <svg viewBox="0 0 1000 1000" className="absolute inset-0 h-full w-full" aria-hidden="true">
       <defs>
         <linearGradient id="hedge" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#6F8A58" />
-          <stop offset="0.5" stopColor="#4D6A43" />
-          <stop offset="1" stopColor="#33482F" />
+          <stop offset="0" stopColor="#A4AF89" />
+          <stop offset="0.5" stopColor="#79896D" />
+          <stop offset="1" stopColor="#5E705C" />
         </linearGradient>
-        <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#D9CDB3" />
-          <stop offset="0.5" stopColor="#F1E9D7" />
-          <stop offset="1" stopColor="#CBBE9F" />
+        <linearGradient id="gate-stone" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#C3BBAB" />
+          <stop offset="0.5" stopColor="#EAE3D5" />
+          <stop offset="1" stopColor="#B6AD98" />
         </linearGradient>
         <radialGradient id="door-light" cx="0.5" cy="0.45" r="0.6">
           <stop offset="0" stopColor="#FFF6DC" stopOpacity="0.95" />
@@ -97,7 +97,7 @@ export function GateWall({ open }: { open: boolean }) {
       <Hedge x0={700} x1={1000} id="hedge-r" />
 
       {/* 돌 아치 */}
-      <path d={stone} fill="url(#stone)" stroke="#A89A7C" strokeWidth="2" />
+      <path d={stone} fill="url(#gate-stone)" stroke="#A99F8E" strokeWidth="2" />
       <g stroke="#B5A88A" strokeWidth="1.5" opacity="0.8">
         {[200, 220, 240, 260, 280, 300, 320, 340].map((deg) => {
           const [ax, ay] = polar(500, 430, 170, deg);
@@ -112,8 +112,8 @@ export function GateWall({ open }: { open: boolean }) {
         ))}
       </g>
       {/* 머릿돌 */}
-      <path d="M484 226 L516 226 L512 262 L488 262Z" fill="#EFE6D2" stroke="#A89A7C" strokeWidth="2" />
-      <circle cx="500" cy="244" r="5" fill="#C9A35C" />
+      <path d="M484 226 L516 226 L512 262 L488 262Z" fill="#EFE6D2" stroke="#A99F8E" strokeWidth="2" />
+      <circle cx="500" cy="244" r="5" fill="#B0A17D" />
 
       {/* 장미 덩굴 */}
       <path
@@ -121,16 +121,16 @@ export function GateWall({ open }: { open: boolean }) {
           const [x, y] = polar(500, 430, 204, 250);
           return `S ${x - 60} ${y + 20} ${x} ${y}`;
         })()}`}
-        stroke="#5F7F55"
+        stroke="#788A6E"
         strokeWidth="3"
         fill="none"
       />
       {VINE_LEAVES.map((deg, i) => {
         const [x, y] = polar(500, 430, 200 + (i % 2 ? 6 : -4), deg);
-        return <ellipse key={deg} cx={x} cy={y} rx="9" ry="4.5" fill={i % 2 ? "#7E9C6B" : "#5F7F55"} transform={`rotate(${deg + 60} ${x} ${y})`} />;
+        return <ellipse key={deg} cx={x} cy={y} rx="9" ry="4.5" fill={i % 2 ? "#99A787" : "#788A6E"} transform={`rotate(${deg + 60} ${x} ${y})`} />;
       })}
       {[560, 640, 700, 780, 860].map((y, i) => (
-        <ellipse key={y} cx={i % 2 ? 296 : 314} cy={y} rx="9" ry="4.5" fill={i % 2 ? "#7E9C6B" : "#5F7F55"} transform={`rotate(${i % 2 ? -30 : 30} ${i % 2 ? 296 : 314} ${y})`} />
+        <ellipse key={y} cx={i % 2 ? 296 : 314} cy={y} rx="9" ry="4.5" fill={i % 2 ? "#99A787" : "#788A6E"} transform={`rotate(${i % 2 ? -30 : 30} ${i % 2 ? 296 : 314} ${y})`} />
       ))}
       {ROSES.map((deg, i) => {
         const [x, y] = polar(500, 430, 202, deg);
@@ -180,8 +180,8 @@ export function GateWall({ open }: { open: boolean }) {
 // ── 철문 한 짝 ── (왼쪽 기준. 오른쪽은 좌우 뒤집어 쓴다) viewBox 0 0 170 740
 // 문 위쪽은 아치 원(중심 170,170 · 반지름 164)을 따라 둥글다.
 const archY = (x: number) => r2(170 - Math.sqrt(164 * 164 - (170 - x) * (170 - x)));
-const IRON = "#2E3226";
-const GOLD = "#C9A35C";
+const IRON = "#4F594B";
+const GOLD = "#B0A17D";
 
 export function GateDoor({ side }: { side: "left" | "right" }) {
   const bars = [30, 58, 86, 114, 142];
@@ -225,9 +225,9 @@ export function GateDoor({ side }: { side: "left" | "right" }) {
       <circle cx="148" cy="477" r="3.5" fill={GOLD} />
       {/* 창살을 타고 오른 담쟁이 */}
       {[640, 610, 572, 530, 500, 466, 430].map((y, i) => (
-        <ellipse key={y} cx={i % 2 ? 36 : 24} cy={y} rx="9" ry="4.5" fill={i % 2 ? "#7E9C6B" : "#5F7F55"} transform={`rotate(${i % 2 ? -35 : 35} ${i % 2 ? 36 : 24} ${y})`} />
+        <ellipse key={y} cx={i % 2 ? 36 : 24} cy={y} rx="9" ry="4.5" fill={i % 2 ? "#99A787" : "#788A6E"} transform={`rotate(${i % 2 ? -35 : 35} ${i % 2 ? 36 : 24} ${y})`} />
       ))}
-      <path d="M30 740 C 26 660 34 560 28 420" stroke="#5F7F55" strokeWidth="2" fill="none" />
+      <path d="M30 740 C 26 660 34 560 28 420" stroke="#788A6E" strokeWidth="2" fill="none" />
       <circle cx="34" cy="590" r="5" fill="#F2CFCD" />
       <circle cx="24" cy="512" r="4" fill="#E9B7B5" />
     </svg>

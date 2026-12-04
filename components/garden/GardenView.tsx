@@ -1,6 +1,7 @@
 "use client";
 // 나만의 정원 화면. 무엇을 골랐는지, 어떤 계절·빛으로 볼지만 상태로 가진다.
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { GARDEN_STYLE_COPY, gardenerWelcome } from "@/lib/brand";
 import { EMOTIONS, EMOTION_KEYS } from "@/lib/emotions";
 import {
   formatKoreanDate,
@@ -14,8 +15,14 @@ import {
   type TimeOfDay,
 } from "@/lib/garden";
 import { SAMPLE_NOW } from "@/lib/sample-garden";
+import { useGardenPreference } from "@/hooks/useGardenPreference";
+import { gardenStyle, VISIT_STYLES } from "@/lib/visit-gardens";
 import { useGardenClock } from "@/hooks/useGardenClock";
-import { GardenScene, type Pick } from "./GardenScene";
+import type { Pick } from "./GardenScene";
+import type { JournalEntry } from "@/lib/journal";
+import { GardenWalk } from "./GardenWalk";
+import { SecretChest } from "./SecretChest";
+import { PlantCloseup } from "./PlantCloseup";
 import { DetailPanel, PrivacyChip } from "./DetailPanel";
 import { PlantThumb } from "./PlantArt";
 
@@ -45,22 +52,37 @@ function Segmented<T extends string>({ label, value, options, names, onChange }:
   );
 }
 
-export function GardenView({ garden }: { garden: Garden }) {
+export function GardenView({ garden, initialPick, gardenerName, entries }: { garden: Garden; initialPick?: Pick; gardenerName: string | null; entries: JournalEntry[] }) {
   const clock = useGardenClock();
   const now = clock ?? new Date(SAMPLE_NOW);
-  const [pick, setPick] = useState<Pick | null>(() => latestPlant(garden));
-  const [seasonPick, setSeasonPick] = useState<Season | null>(null);
-  const [timePick, setTimePick] = useState<TimeOfDay | null>(null);
-  const season = seasonPick ?? seasonOf(now);
-  const time = timePick ?? timeOfDay(now.getHours());
+  const [pick, setPick] = useState<Pick | null>(() => initialPick ?? latestPlant(garden));
+  const preference = useGardenPreference("style", gardenStyle);
+  const style = VISIT_STYLES[preference.choice];
+  const [styleError, setStyleError] = useState(false);
+  const [seasonPick, setSeasonPick] = useState<Season | null>();
+  const [timePick, setTimePick] = useState<TimeOfDay | null>();
+  const seasonChoice = seasonPick === undefined ? (style.painted ? null : style.season) : seasonPick;
+  const timeChoice = timePick === undefined ? (style.painted ? null : style.time) : timePick;
+  const season = seasonChoice ?? seasonOf(now);
+  const time = timeChoice ?? timeOfDay(now.getHours());
+
+  function chooseStyle(value: string) {
+    const saved = preference.choose(gardenStyle(value));
+    setStyleError(!saved);
+    if (saved) {
+      setSeasonPick(undefined);
+      setTimePick(undefined);
+    }
+  }
+
   const summary = gardenSummary(garden);
 
-  // 좁은 화면에서는 정원을 옆으로 둘러본다. 처음엔 가운데부터 보이게.
-  const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = scroller.current;
-    if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-  }, []);
+  const [closeup, setCloseup] = useState<Pick | null>(null);
+  const [secretOpen, setSecretOpen] = useState(false);
+  function select(item: Pick) {
+    setPick(item);
+    if (item.kind !== "seed") setCloseup(item);
+  }
 
   const stats = [
     { label: "꽃", value: summary.flowers, unit: "송이" },
@@ -77,7 +99,7 @@ export function GardenView({ garden }: { garden: Garden }) {
           <p className="text-xs tracking-[0.2em] text-sage-deep">
             {SEASON_LABELS[season]} · {TIME_LABELS[time]} · {formatKoreanDate(now.toISOString())}
           </p>
-          <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl">{garden.name}</h1>
+          <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl">{gardenerName ? gardenerWelcome(gardenerName) : garden.name}</h1>
           <p className="mt-2 text-sm text-ink-soft">나라는 정원, 나라는 정원사. 오늘의 마음은 어떤 꽃일까요?</p>
         </div>
         <div className="flex items-center gap-2">
@@ -88,19 +110,23 @@ export function GardenView({ garden }: { garden: Garden }) {
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* 정원 그림 */}
         <section aria-label="정원" className="min-w-0">
-          <div className="relative overflow-hidden rounded-[28px] border border-beige/80 shadow-[0_30px_60px_-30px_rgba(77,81,51,0.45)]">
-            <div ref={scroller} className="no-scrollbar overflow-x-auto overscroll-x-contain">
-              <div className="min-w-[640px] md:min-w-0">
-                <GardenScene garden={garden} now={now} season={season} time={time} selected={pick} onSelect={setPick} />
-              </div>
+          {preference.ready && (
+            <div className="mb-3">
+              <label className="inline-flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+                {GARDEN_STYLE_COPY.label}
+                <select value={preference.choice} onChange={(event) => chooseStyle(event.target.value)}
+                  className="rounded-xl border border-beige bg-paper px-3 py-2 text-ink">
+                  {Object.entries(VISIT_STYLES).map(([id, theme]) => <option key={id} value={id}>{theme.title}</option>)}
+                </select>
+              </label>
+              {styleError && <p role="alert" className="mt-1 text-sm">{GARDEN_STYLE_COPY.error}</p>}
             </div>
-            <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-paper/80 px-3 py-1 text-[11px] text-ink-soft backdrop-blur md:hidden">
-              ← 밀어서 정원 둘러보기 →
-            </p>
-          </div>
+          )}
+          <GardenWalk key={preference.choice} garden={garden} now={now} season={season} time={time} painted={style.painted} birds canDecorate avatarName={gardenerName ?? undefined} selected={pick}
+            onSelect={select} onSecret={() => setSecretOpen(true)} />
           <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-beige/70 bg-paper/70 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
-            <Segmented label="계절" value={seasonPick} options={SEASONS} names={SEASON_LABELS} onChange={setSeasonPick} />
-            <Segmented label="빛" value={timePick} options={TIMES} names={TIME_LABELS} onChange={setTimePick} />
+            <Segmented label="계절" value={seasonChoice} options={SEASONS} names={SEASON_LABELS} onChange={setSeasonPick} />
+            <Segmented label="빛" value={timeChoice} options={TIMES} names={TIME_LABELS} onChange={setTimePick} />
           </div>
         </section>
 
@@ -136,7 +162,7 @@ export function GardenView({ garden }: { garden: Garden }) {
             <ul className="mt-4 divide-y divide-beige/70">
               {garden.trees.map((t) => (
                 <li key={t.id}>
-                  <button type="button" onClick={() => setPick({ kind: "tree", id: t.id })} className="flex w-full items-center justify-between gap-3 py-3 text-left hover:text-olive-deep">
+                  <button type="button" onClick={() => select({ kind: "tree", id: t.id })} className="flex w-full items-center justify-between gap-3 py-3 text-left hover:text-olive-deep">
                     <span className="font-serif text-[15px]">{t.title}</span>
                     <span className="shrink-0 text-xs text-ink-faint">{formatKoreanDate(t.plantedAt)}</span>
                   </button>
@@ -154,7 +180,7 @@ export function GardenView({ garden }: { garden: Garden }) {
             <ul className="mt-4 divide-y divide-beige/70">
               {garden.seeds.map((s) => (
                 <li key={s.id}>
-                  <button type="button" onClick={() => setPick({ kind: "seed", id: s.id })} className="flex w-full items-center justify-between gap-3 py-3 text-left hover:text-olive-deep">
+                  <button type="button" onClick={() => select({ kind: "seed", id: s.id })} className="flex w-full items-center justify-between gap-3 py-3 text-left hover:text-olive-deep">
                     <span className="font-serif text-[15px]">{s.dream}</span>
                     <span className="h-2 w-2 shrink-0 rounded-full bg-gold shadow-[0_0_10px_2px_rgba(216,177,106,0.6)]" aria-hidden="true" />
                   </button>
@@ -190,6 +216,8 @@ export function GardenView({ garden }: { garden: Garden }) {
           })}
         </ul>
       </section>
+      {secretOpen && <SecretChest entries={entries} now={now} onClose={() => setSecretOpen(false)} />}
+      {closeup && <PlantCloseup garden={garden} pick={closeup} now={now} onClose={() => setCloseup(null)} />}
     </main>
   );
 }

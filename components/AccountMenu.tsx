@@ -27,8 +27,8 @@ export function AccountMenu() {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="hidden text-sm text-ink-soft sm:inline">
-        정원사 <b className="font-normal text-olive-deep">{nickname}</b>
+      <span className="max-w-20 truncate text-sm text-ink-soft sm:max-w-44" title={nickname ?? undefined}>
+        <span className="hidden sm:inline">정원사 </span><b className="font-normal text-olive-deep">{nickname}</b>
       </span>
       <button type="button" onClick={leave} className="rounded-full border border-beige px-3.5 py-1.5 text-sm text-ink-soft transition hover:border-sage hover:text-ink">
         나가기

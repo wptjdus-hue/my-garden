@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { authErrorMessage, safeNext, validateAuth } from "./auth-rules";
+import { authErrorMessage, chosenGardenerName, safeNext, validateAuth } from "./auth-rules";
+
+describe("가입 이름", () => {
+  it("저장된 이름의 앞뒤 공백만 없애고, 비어 있거나 잘못된 값은 사용하지 않는다", () => {
+    expect(chosenGardenerName("  서연  ")).toBe("서연");
+    expect(chosenGardenerName(" ")).toBeNull();
+    expect(chosenGardenerName(123)).toBeNull();
+  });
+});
 
 describe("validateAuth", () => {
   it("로그인: 이메일·비밀번호만 본다", () => {

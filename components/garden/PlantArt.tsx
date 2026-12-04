@@ -1,3 +1,4 @@
+import { Watercolor } from "./Watercolor";
 // 감정마다 다른 식물을 SVG 로 그린다. (0,0) 이 땅에 닿는 점이고 위쪽이 음수 y.
 // 단계(0 새싹 → 3 만개)에 따라 키와 꽃의 수가 달라진다.
 import type { ReactNode } from "react";
@@ -436,7 +437,9 @@ export function PlantThumb({ emotion, stage, size = 72 }: { emotion: EmotionKey;
       <defs>
         <PlantDefs />
       </defs>
-      <PlantArt emotion={emotion} stage={stage} />
+      <Watercolor>
+        <PlantArt emotion={emotion} stage={stage} />
+      </Watercolor>
     </svg>
   );
 }

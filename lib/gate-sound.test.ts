@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHIME_NOTES, gateSoundPlan, setPlaybackAudioSession } from "./gate-sound";
+import { CHIME_NOTES, GATE_ENTRY_MS, gateSoundPlan, setPlaybackAudioSession } from "./gate-sound";
 
 describe("gateSoundPlan", () => {
   const plan = gateSoundPlan();
@@ -10,8 +10,8 @@ describe("gateSoundPlan", () => {
     expect(plan.filter((e) => e.kind === "creak")).toHaveLength(2);
   });
 
-  it("정원으로 넘어가기(2.8초) 전에 소리가 모두 끝난다", () => {
-    for (const e of plan) expect(e.at + e.dur).toBeLessThanOrEqual(2.8);
+  it("정원으로 넘어가기 전에 소리가 모두 끝난다", () => {
+    for (const e of plan) expect(e.at + e.dur).toBeLessThanOrEqual(GATE_ENTRY_MS / 1000);
   });
 
   it("종소리는 낮은 음에서 높은 음으로 차례로", () => {

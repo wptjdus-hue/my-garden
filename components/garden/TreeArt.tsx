@@ -29,25 +29,25 @@ export function TreeArt({ land, night, winter }: { land: LandColors; night: bool
       {/* 잎 */}
       <g className="g-sway" style={{ animationDuration: "9s" }}>
         {CANOPY.map(([x, y, r, c], i) => (
-          <circle key={i} cx={x} cy={y} r={r} fill={colors[c]} opacity={winter ? 0.88 : 0.96} />
+          <g key={i} transform={`translate(${x} ${y}) scale(${r / 35}) rotate(${(i * 37) % 90 - 45})`}>
+            <path
+              d="M-37 3 Q-40-9-28-16 Q-28-31-12-33 Q1-42 12-32 Q27-35 30-23 Q43-15 36-1 Q42 11 27 16 Q26 32 10 30 Q-3 39-15 28 Q-31 31-31 17Z"
+              fill={colors[c]}
+              opacity={0.63}
+            />
+            <path d="M-28-11 Q-25-27-11-24 Q0-35 10-24 Q19-27 24-16 Q10-21 3-13 Q-9-19-16-10Z" fill={c0} opacity={night ? 0.22 : 0.48} />
+            <path d="M-28 9 Q-18 16-10 10 Q3 21 13 13 Q23 18 31 6 Q28 22 17 24 Q1 32-10 24 Q-24 25-28 9Z" fill={c2} opacity="0.25" />
+            {land.blossom && (
+              <path
+                d={winter
+                  ? "M-28-12 Q-24-24-14-23 Q-7-32 1-26 Q10-32 16-23 Q26-23 28-13 Q17-17 10-11 Q0-16-8-9 Q-18-15-28-12Z"
+                  : "M-17-14 q-3-5 1-6 q6-2 4 4 q-1 4-5 2 M8-20 q-3-4 1-6 q5 0 4 4 q-2 3-5 2 M17 1 q-3-4 1-5 q4-1 4 3 q-2 3-5 2"}
+                fill={land.blossom}
+                opacity={winter ? 0.48 : 0.72}
+              />
+            )}
+          </g>
         ))}
-        {/* 빛 받는 쪽 하이라이트 */}
-        <circle cx="-24" cy="-238" r="30" fill="#FFF6DA" opacity={night ? 0.04 : 0.18} />
-        {land.blossom &&
-          CANOPY.filter((_, i) => i % 2 === 0 || winter).map(([x, y, r], i) => (
-            <g key={i} fill={land.blossom!} opacity={winter ? 0.95 : 0.9}>
-              {winter ? (
-                <ellipse cx={x} cy={y - r * 0.7} rx={r * 0.7} ry={r * 0.22} />
-              ) : (
-                <>
-                  <circle cx={x - r * 0.4} cy={y - r * 0.2} r="3.2" />
-                  <circle cx={x + r * 0.3} cy={y + r * 0.1} r="2.6" />
-                  <circle cx={x} cy={y - r * 0.55} r="2.2" />
-                </>
-              )}
-            </g>
-          ))}
-        {/* 기억의 등불 */}
         <path d="M46 -168 L46 -150" stroke="#6E5B45" strokeWidth="1" />
         <circle cx="46" cy="-144" r={night ? 16 : 10} fill="url(#lantern-glow)" />
         <rect x="41" y="-150" width="10" height="12" rx="3" fill="#F6E3B4" stroke="#B88E4A" strokeWidth="1" />

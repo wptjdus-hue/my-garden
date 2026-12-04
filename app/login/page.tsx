@@ -11,7 +11,7 @@ export default function LoginPage() {
   return (
     <main className="relative flex min-h-dvh flex-1 items-center justify-center px-4 py-10">
       <div aria-hidden="true" className="fixed inset-0 -z-10 scale-110 blur-[6px]">
-        <GardenScene garden={SAMPLE_GARDEN} now={new Date(SAMPLE_NOW)} season="spring" time="dusk" decorative cover />
+        <GardenScene painted garden={SAMPLE_GARDEN} now={new Date(SAMPLE_NOW)} season="spring" time="dusk" decorative cover />
       </div>
       <div aria-hidden="true" className="fixed inset-0 -z-10 bg-paper/35" />
       {/* 주소에서 next 를 읽어서 Suspense 로 감싼다 (불러오는 동안은 빈 카드 자리) */}

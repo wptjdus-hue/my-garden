@@ -1,14 +1,29 @@
+import { AVATARS, DEFAULT_AVATAR, type AvatarChoice } from "@/lib/avatar-choices";
+import { SecretChestArt } from "./SecretChestArt";
+import { AvatarArt } from "./AvatarArt";
+import { hostSpot, type AvatarPosition } from "@/lib/garden-avatar";
+import type { GardenHost } from "@/lib/garden-host";
+import { HOST_COPY } from "@/lib/brand";
+import { PaintedWater } from "./PaintedWater";
+import { GardenDecorArt } from "./DecorArt";
+import { DECOR_PLOTS, type GardenDecor } from "@/lib/garden-decor";
+import { BirdVisit } from "./BirdVisit";
+import type { Point } from "@/lib/garden-camera";
+import { WALK_COPY } from "@/lib/brand";
+import { Watercolor } from "./Watercolor";
 // 정원 한 장면을 그린다: 하늘 → 언덕 → 들판 → 온실·오솔길·연못 → 나무와 꽃 → 날리는 빛.
 // 그림만 맡고, 무엇을 골랐는지는 부모(GardenView)가 가진다.
 import type { KeyboardEvent, ReactNode } from "react";
 import { EMOTIONS, EMOTION_KEYS } from "@/lib/emotions";
 import { growthStage, type Garden, type Season, type TimeOfDay } from "@/lib/garden";
-import { ARCH_SPOTS, flowerMassSpots, FOUNTAIN, lushSpots, placeItems, PLANT_SLOTS, SCENE, TREE_SLOTS, depthScale } from "@/lib/layout";
+import { flowerMassSpots, FOUNTAIN, GREENHOUSE, TRELLIS, lushSpots, placeItems, PLANT_SLOTS, SCENE, TREE_SLOTS, depthScale } from "@/lib/layout";
 import { landFor, SKIES } from "@/lib/palette";
 import { PlantArt, PlantDefs } from "./PlantArt";
 import { TreeArt } from "./TreeArt";
 import { Greenhouse, SeedPot } from "./Greenhouse";
-import { Cumulus, Cypress, FlowerMass, ForegroundBokeh, FountainArt, FrameBranches, RoseArch } from "./SceneArt";
+import { BigLeaves, Cumulus, ForegroundBokeh, FountainArt, FrameBranches, Hydrangea, MistyWoods, Trellis } from "./SceneArt";
+import { Fairy } from "./Fairy";
+import { Lake, StoneBridge, StoneSteps } from "./WaterArt";
 
 export type Pick = { kind: "plant" | "tree" | "seed"; id: string };
 
@@ -18,13 +33,45 @@ interface Props {
   season: Season;
   time: TimeOfDay;
   selected?: Pick | null;
-  onSelect?: (p: Pick) => void;
+  onSelect?: (p: Pick, point: Point) => void;
+  onSecret?: () => void;
+  avatarChoice?: AvatarChoice;
+  birds?: boolean;
+  destination?: Point | null;
+  decor?: GardenDecor;
+  placing?: boolean;
+  avatar?: AvatarPosition | null;
+  avatarName?: string;
+  moving?: boolean;
+  host?: GardenHost;
+  onHost?: () => void;
   decorative?: boolean; // 첫 화면 배경처럼 고를 수 없게 그릴 때
   cover?: boolean; // 화면을 가득 채우기 (넘치는 가장자리는 잘라 냄)
+  painted?: boolean;
   lush?: boolean; // 들꽃을 빽빽하게 더 심어 무성하게 (첫 화면 문 너머)
 }
 
-const GREENHOUSE = { x: 930, y: 392 };
+// 수채화속 연못과 다리를 피해 양쪽 화단에 놓는다.
+const PAINTED_PLANTS = [
+  { x: 180, y: 440 }, { x: 870, y: 438 }, { x: 260, y: 406 }, { x: 1040, y: 516 },
+  { x: 112, y: 490 }, { x: 935, y: 478 }, { x: 220, y: 483 }, { x: 1120, y: 492 },
+  { x: 78, y: 427 }, { x: 810, y: 408 }, { x: 125, y: 540 }, { x: 1135, y: 580 },
+];
+const PAINTED_TREES = [{ x: 115, y: 395 }, { x: 1150, y: 465 }, { x: 810, y: 374 }, { x: 60, y: 490 }];
+
+const PAINTED_SEASON: Record<Season, string> = {
+  spring: "saturate(1.06)",
+  summer: "saturate(1.24) hue-rotate(8deg)",
+  autumn: "sepia(0.38) saturate(1.18)",
+  winter: "saturate(0.62)",
+};
+const PAINTED_LIGHT: Record<TimeOfDay, string> = {
+  morning: "brightness(1.04)",
+  day: "brightness(1.10) contrast(1.04)",
+  dusk: "sepia(0.24) brightness(0.88)",
+  night: "sepia(0.25) hue-rotate(160deg) brightness(0.56)",
+};
+
 const SUN: Record<TimeOfDay, [number, number, number]> = {
   morning: [250, 170, 46],
   day: [990, 96, 40],
@@ -35,7 +82,9 @@ const SUN: Record<TimeOfDay, [number, number, number]> = {
 // 같은 id 는 늘 같은 흔들림 박자
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
 
-export function GardenScene({ garden, now, season, time, selected, onSelect, decorative = false, cover = false, lush = false }: Props) {
+export function GardenScene({ garden, now, season, time, selected, onSelect, onSecret, avatarChoice = DEFAULT_AVATAR, birds = false, destination, decor, placing = false, avatar, avatarName, moving = false, host, onHost, decorative = false, cover = false, painted = false, lush = false }: Props) {
+  const look = AVATARS[avatarChoice];
+  const hostPosition = hostSpot(painted, host?.activity);
   const sky = SKIES[time];
   const land = landFor(season, time);
   const night = time === "night";
@@ -43,30 +92,51 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
   const [sx, sy, sr] = SUN[time];
 
   const things = [
-    ...placeItems(garden.plants, PLANT_SLOTS).map((p) => ({ ...p, kind: "plant" as const })),
-    ...placeItems(garden.trees, TREE_SLOTS).map((p) => ({ ...p, kind: "tree" as const })),
-    ...(lush ? lushSpots().map((s, i) => ({ ...s, kind: "wild" as const, i })) : []),
-    ...flowerMassSpots().map((s, i) => ({ ...s, kind: "mass" as const, i })),
-    ...ARCH_SPOTS.map((s, i) => ({ ...s, kind: "arch" as const, i })),
+    ...placeItems(garden.plants, painted ? PAINTED_PLANTS : PLANT_SLOTS).map((p) => ({ ...p, kind: "plant" as const })),
+    ...placeItems(garden.trees, painted ? PAINTED_TREES : TREE_SLOTS).map((p) => ({ ...p, kind: "tree" as const })),
+    ...(lush && !painted ? lushSpots().map((s, i) => ({ ...s, kind: "wild" as const, i })) : []),
+    ...(painted ? [] : flowerMassSpots()).map((s, i) => ({ ...s, kind: "mass" as const, i })),
   ].sort((a, b) => a.y - b.y);
 
+  const greenhouse = painted ? { x: 1065, y: 396 } : GREENHOUSE;
   const isOn = (kind: Pick["kind"], id: string) => selected?.kind === kind && selected.id === id;
 
   // 고를 수 있는 것: 마우스·키보드 모두로 고른다.
-  const pickable = (pick: Pick, label: string, body: ReactNode) => {
-    if (decorative) return body;
+  const pickable = (pick: Pick, label: string, point: Point, body: ReactNode) => {
+    if (decorative || placing) return body;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        onSelect?.(pick);
+        onSelect?.(pick, point);
       }
     };
     return (
-      <g className="g-pick" role="button" tabIndex={0} aria-label={label} aria-pressed={isOn(pick.kind, pick.id)} onClick={() => onSelect?.(pick)} onKeyDown={onKey}>
+      <g className="g-pick" role="button" tabIndex={0} aria-label={label} aria-pressed={isOn(pick.kind, pick.id)} onClick={() => onSelect?.(pick, point)} onKeyDown={onKey}>
         {body}
       </g>
     );
   };
+
+  const seeds = garden.seeds.slice(0, 6).map((seed, i) => {
+    // 문을 피해 왼쪽 선반 3개, 오른쪽 선반 3개
+    const px = i < 3 ? -88 + i * 28 : 36 + (i - 3) * 28;
+    return (
+      <g key={seed.id} transform={`translate(${px} -30)`}>
+        {pickable(
+          { kind: "seed", id: seed.id },
+          `씨앗: ${seed.dream}`,
+          { x: greenhouse.x + px * 0.88, y: greenhouse.y - 45 },
+          <>
+            <circle className="g-ring" cx="0" cy="-16" r="18" fill="none" stroke="#F6D27A" strokeWidth="2" opacity={isOn("seed", seed.id) ? 1 : 0} />
+            <rect x="-14" y="-40" width="28" height="42" fill="transparent" />
+            <g className="g-lift">
+              <SeedPot glow={night || isOn("seed", seed.id)} />
+            </g>
+          </>,
+        )}
+      </g>
+    );
+  });
 
   return (
     <svg viewBox={`0 0 ${SCENE.width} ${SCENE.height}`} className={cover ? "block h-full w-full" : "block h-auto w-full"} preserveAspectRatio={cover ? "xMidYMid slice" : undefined} role="img" aria-label={`${garden.name} 그림`}>
@@ -94,10 +164,18 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
           <stop offset="0.5" stopColor={night ? "#6A6F8A" : "#FFFBF0"} stopOpacity="0.45" />
           <stop offset="1" stopColor={night ? "#6A6F8A" : "#FFFBF0"} stopOpacity="0" />
         </linearGradient>
-        <linearGradient id="path" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={night ? "#9C9683" : "#EFE5CC"} />
-          <stop offset="1" stopColor={night ? "#8A8370" : "#DCCDA8"} />
+        <linearGradient id="lake" x2="0" y2="1">
+          <stop stopColor={night ? "#435976" : "#AEDBD3"} />
+          <stop offset="1" stopColor={night ? "#253D58" : "#609DA7"} />
         </linearGradient>
+        <linearGradient id="stone" x2="0" y2="1">
+          <stop stopColor={night ? "#A19C8E" : "#DDD4C4"} />
+          <stop offset="1" stopColor={night ? "#716D65" : "#A79B88"} />
+        </linearGradient>
+        <filter id="reflect"><feGaussianBlur stdDeviation="12" /></filter>
+        <filter id="woods-far"><feGaussianBlur stdDeviation="7" /></filter>
+        <filter id="woods-near"><feGaussianBlur stdDeviation="3" /></filter>
+        <filter id="woods-bush"><feGaussianBlur stdDeviation="2" /></filter>
         <radialGradient id="pond" cx="0.45" cy="0.35" r="0.75">
           <stop offset="0" stopColor={night ? "#56638A" : "#EAF6F3"} />
           <stop offset="0.55" stopColor={night ? "#38446A" : "#A6D6D4"} />
@@ -166,215 +244,212 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
         </filter>
       </defs>
 
-      {/* 하늘 */}
-      <rect width={SCENE.width} height={SCENE.height} fill="url(#sky)" />
-      {sky.stars &&
-        Array.from({ length: 46 }, (_, i) => (
-          <circle key={i} className="g-twinkle" style={{ animationDelay: `${(i % 7) * 0.5}s` }} cx={(i * 263) % 1200} cy={(i * 97) % 300} r={i % 5 === 0 ? 1.6 : 0.9} fill="#FFF8E0" />
-        ))}
-      <circle cx={sx} cy={sy} r={sr * 4} fill="url(#sun-glow)" />
-      <circle cx={sx} cy={sy} r={sr} fill={night ? "#F3EED9" : sky.glow} opacity={night ? 0.95 : 0.9} />
-      {night && <circle cx={sx + 15} cy={sy - 9} r={sr * 0.88} fill={sky.top} />}
+      {painted ? (
+        <image
+          href="/garden-entrance.webp"
+          width={SCENE.width}
+          height={SCENE.height}
+          preserveAspectRatio="xMidYMid slice"
+          style={{ filter: `${PAINTED_SEASON[season]} ${PAINTED_LIGHT[time]}` }}
+        />
+      ) : (
+        <>
+          {/* 하늘 */}
+          <rect width={SCENE.width} height={SCENE.height} fill="url(#sky)" />
+          {sky.stars &&
+            Array.from({ length: 46 }, (_, i) => (
+              <circle key={i} className="g-twinkle" style={{ animationDelay: `${(i % 7) * 0.5}s` }} cx={(i * 263) % 1200} cy={(i * 97) % 300} r={i % 5 === 0 ? 1.6 : 0.9} fill="#FFF8E0" />
+            ))}
+          <circle cx={sx} cy={sy} r={sr * 4} fill="url(#sun-glow)" />
+          <circle cx={sx} cy={sy} r={sr} fill={night ? "#F3EED9" : sky.glow} opacity={night ? 0.95 : 0.9} />
+          {night && <circle cx={sx + 15} cy={sy - 9} r={sr * 0.88} fill={sky.top} />}
 
-      {/* 구름 */}
-      <Cumulus x={760} y={150} s={1.25} dim={night} />
-      <Cumulus x={420} y={110} s={0.8} dim={night} />
-      <Cumulus x={1120} y={210} s={0.9} dim={night} />
-      <Cumulus x={120} y={220} s={0.6} dim={night} />
+          {/* 구름 */}
+          <Cumulus x={760} y={150} s={1.25} dim={night} />
+          <Cumulus x={420} y={110} s={0.8} dim={night} />
+          <Cumulus x={1120} y={210} s={0.9} dim={night} />
+          <Cumulus x={120} y={220} s={0.6} dim={night} />
 
-      {/* 햇살 줄기 */}
-      {sky.light > 0.3 && (
-        <g filter="url(#soft)" style={{ mixBlendMode: "screen" }} opacity={sky.light}>
-          {[-0.7, -0.35, 0, 0.3, 0.62].map((t, i) => (
-            <polygon
-              key={i}
-              className="g-ray"
-              style={{ animationDelay: `${i * 1.3}s` }}
-              points={`${sx - 10},${sy} ${sx + 10},${sy} ${sx + (t + 0.12) * 900},${SCENE.height} ${sx + t * 900},${SCENE.height}`}
-              fill="url(#ray)"
-              opacity={0.28}
-            />
-          ))}
-        </g>
+          {/* 햇살 줄기 */}
+          {sky.light > 0.3 && (
+            <g filter="url(#soft)" style={{ mixBlendMode: "screen" }} opacity={sky.light}>
+              {[-0.7, -0.35, 0, 0.3, 0.62].map((t, i) => (
+                <polygon
+                  key={i}
+                  className="g-ray"
+                  style={{ animationDelay: `${i * 1.3}s` }}
+                  points={`${sx - 10},${sy} ${sx + 10},${sy} ${sx + (t + 0.12) * 900},${SCENE.height} ${sx + t * 900},${SCENE.height}`}
+                  fill="url(#ray)"
+                  opacity={0.28}
+                />
+              ))}
+            </g>
+          )}
+
+          {/* 먼 언덕과 숲 (멀수록 흐리고 푸르스름하게) */}
+          <g filter="url(#far-blur)">
+          <path d="M0 300 C 140 250 260 262 380 286 C 520 312 600 240 760 248 C 900 256 980 300 1200 270 L1200 420 L0 420Z" fill={land.hillFar} />
+          {/* 숲 가장자리: 작은 나무 실루엣을 겹겹이 */}
+          <g fill={land.canopy[2]} opacity="0.32">
+            {Array.from({ length: 44 }, (_, i) => {
+              const x = 10 + i * 28;
+              const base = 318 + ((i * 37) % 13) - (i > 18 && i < 30 ? 22 : 0);
+              const h = 26 + ((i * 53) % 22);
+              return <path key={i} d={`M${x - 13} ${base} Q ${x - 12} ${base - h * 0.8} ${x} ${base - h} Q ${x + 12} ${base - h * 0.8} ${x + 13} ${base}Z`} />;
+            })}
+          </g>
+          </g>
+          <rect y="200" width={SCENE.width} height="200" fill="url(#haze)" />
+          <path d="M0 340 C 180 300 300 330 470 340 C 640 350 760 318 940 330 C 1060 338 1140 320 1200 326 L1200 440 L0 440Z" fill={land.hillMid} />
+          <MistyWoods land={land} />
+          <rect y="300" width={SCENE.width} height="90" fill="url(#mist)" />
+
+          {/* 들판 */}
+          <path d="M0 380 C 200 366 420 376 600 372 C 800 368 1000 378 1200 370 L1200 720 L0 720Z" fill="url(#meadow)" />
+          {/* 잔디에 내려앉은 햇빛과 그늘 */}
+          <g filter="url(#softer)" style={{ pointerEvents: "none" }}>
+            <ellipse cx="640" cy="620" rx="280" ry="46" fill="#F6F3B4" opacity={night ? 0.05 : 0.38} />
+            <ellipse cx="240" cy="440" rx="220" ry="26" fill="#F6F3B4" opacity={night ? 0.04 : 0.3} />
+            <ellipse cx="1010" cy="520" rx="180" ry="30" fill="#F6F3B4" opacity={night ? 0.04 : 0.28} />
+            <ellipse cx="120" cy="700" rx="200" ry="40" fill="#2F4A2A" opacity="0.14" />
+            <ellipse cx="1110" cy="700" rx="200" ry="40" fill="#2F4A2A" opacity="0.14" />
+          </g>
+          <g stroke={land.meadowDeep} strokeWidth="1.2" opacity="0.45" fill="none">
+            {Array.from({ length: 60 }, (_, i) => {
+              const x = (i * 211) % 1200;
+              const y = 400 + ((i * 137) % 300);
+              return <path key={i} d={`M${x} ${y} q 2 -6 0 -10 M${x + 4} ${y} q 3 -5 4 -8`} />;
+            })}
+          </g>
+          {winter && (
+            <g fill="#FFFFFF" opacity="0.6">
+              <ellipse cx="200" cy="420" rx="160" ry="16" />
+              <ellipse cx="760" cy="640" rx="200" ry="22" />
+              <ellipse cx="1050" cy="430" rx="120" ry="12" />
+              <ellipse cx="420" cy="690" rx="140" ry="16" />
+            </g>
+          )}
+          {season === "autumn" && (
+            <g>
+              {Array.from({ length: 40 }, (_, i) => (
+                <ellipse key={i} cx={(i * 173) % 1200} cy={420 + ((i * 89) % 290)} rx="3.5" ry="1.8" fill={land.canopy[i % 3]} opacity="0.8" transform={`rotate(${i * 40} ${(i * 173) % 1200} ${420 + ((i * 89) % 290)})`} />
+              ))}
+            </g>
+          )}
+          {/* 들꽃 점 (겨울엔 쉰다) */}
+          {!winter && (
+            <g opacity="0.85">
+              {Array.from({ length: 90 }, (_, i) => (
+                <circle key={i} cx={(i * 263 + 41) % 1200} cy={400 + ((i * 151) % 310)} r={1.4 + (i % 3) * 0.5} fill={["#F4D4D2", "#FBF6EC", "#C9BEDF", "#E9C46A"][i % 4]} />
+              ))}
+            </g>
+          )}
+        </>
       )}
 
-      {/* 먼 언덕과 숲 (멀수록 흐리고 푸르스름하게) */}
-      <g filter="url(#far-blur)">
-      <path d="M0 300 C 140 250 260 262 380 286 C 520 312 600 240 760 248 C 900 256 980 300 1200 270 L1200 420 L0 420Z" fill={land.hillFar} />
-      {/* 숲 가장자리: 작은 나무 실루엣을 겹겹이 */}
-      <g fill={land.canopy[2]} opacity="0.32">
-        {Array.from({ length: 44 }, (_, i) => {
-          const x = 10 + i * 28;
-          const base = 318 + ((i * 37) % 13) - (i > 18 && i < 30 ? 22 : 0);
-          const h = 26 + ((i * 53) % 22);
-          return <path key={i} d={`M${x - 13} ${base} Q ${x - 12} ${base - h * 0.8} ${x} ${base - h} Q ${x + 12} ${base - h * 0.8} ${x + 13} ${base}Z`} />;
-        })}
-      </g>
-      {[
-        [470, 336, 190], [506, 338, 130], [300, 340, 120], [1100, 330, 150], [1140, 334, 100], [80, 336, 110],
-      ].map(([x, y, h], i) => (
-        <Cypress key={i} x={x} y={y} h={h} color={land.canopy[2]} />
-      ))}
-      </g>
-      <rect y="200" width={SCENE.width} height="200" fill="url(#haze)" />
-      <path d="M0 340 C 180 300 300 330 470 340 C 640 350 760 318 940 330 C 1060 338 1140 320 1200 326 L1200 440 L0 440Z" fill={land.hillMid} />
-      <rect y="300" width={SCENE.width} height="90" fill="url(#mist)" />
-
-      {/* 들판 */}
-      <path d="M0 380 C 200 366 420 376 600 372 C 800 368 1000 378 1200 370 L1200 720 L0 720Z" fill="url(#meadow)" />
-      {/* 잔디에 내려앉은 햇빛과 그늘 */}
-      <g filter="url(#softer)" style={{ pointerEvents: "none" }}>
-        <ellipse cx="640" cy="620" rx="280" ry="46" fill="#F6F3B4" opacity={night ? 0.05 : 0.38} />
-        <ellipse cx="240" cy="440" rx="220" ry="26" fill="#F6F3B4" opacity={night ? 0.04 : 0.3} />
-        <ellipse cx="1010" cy="520" rx="180" ry="30" fill="#F6F3B4" opacity={night ? 0.04 : 0.28} />
-        <ellipse cx="120" cy="700" rx="200" ry="40" fill="#2F4A2A" opacity="0.14" />
-        <ellipse cx="1110" cy="700" rx="200" ry="40" fill="#2F4A2A" opacity="0.14" />
-      </g>
-      <g stroke={land.meadowDeep} strokeWidth="1.2" opacity="0.45" fill="none">
-        {Array.from({ length: 60 }, (_, i) => {
-          const x = (i * 211) % 1200;
-          const y = 400 + ((i * 137) % 300);
-          return <path key={i} d={`M${x} ${y} q 2 -6 0 -10 M${x + 4} ${y} q 3 -5 4 -8`} />;
-        })}
-      </g>
-      {winter && (
-        <g fill="#FFFFFF" opacity="0.6">
-          <ellipse cx="200" cy="420" rx="160" ry="16" />
-          <ellipse cx="760" cy="640" rx="200" ry="22" />
-          <ellipse cx="1050" cy="430" rx="120" ry="12" />
-          <ellipse cx="420" cy="690" rx="140" ry="16" />
-        </g>
-      )}
-      {season === "autumn" && (
-        <g>
-          {Array.from({ length: 40 }, (_, i) => (
-            <ellipse key={i} cx={(i * 173) % 1200} cy={420 + ((i * 89) % 290)} rx="3.5" ry="1.8" fill={land.canopy[i % 3]} opacity="0.8" transform={`rotate(${i * 40} ${(i * 173) % 1200} ${420 + ((i * 89) % 290)})`} />
-          ))}
-        </g>
-      )}
-      {/* 들꽃 점 (겨울엔 쉰다) */}
-      {!winter && (
-        <g opacity="0.85">
-          {Array.from({ length: 90 }, (_, i) => (
-            <circle key={i} cx={(i * 263 + 41) % 1200} cy={400 + ((i * 151) % 310)} r={1.4 + (i % 3) * 0.5} fill={["#F4D4D2", "#FBF6EC", "#C9BEDF", "#E9C46A"][i % 4]} />
-          ))}
-        </g>
-      )}
       {/* 온실과 씨앗 */}
-      <g transform={`translate(${GREENHOUSE.x} ${GREENHOUSE.y}) scale(0.88)`}>
-        <Greenhouse night={night} winter={winter}>
-          {garden.seeds.slice(0, 6).map((seed, i) => {
-            // 문을 피해 왼쪽 선반 3개, 오른쪽 선반 3개
-            const px = i < 3 ? -88 + i * 28 : 36 + (i - 3) * 28;
+      {painted && <PaintedWater night={night} />}
+      {decor && <GardenDecorArt decor={decor} />}
+      <g transform={`translate(${greenhouse.x} ${greenhouse.y}) scale(0.88)`}>
+        {painted ? seeds : <Greenhouse night={night} winter={winter}>{seeds}</Greenhouse>}
+      </g>
+
+      {/* 오솔길 */}
+      {!painted && (
+        <>
+          <Lake night={night} />
+          <StoneBridge night={night} />
+          <g transform={`translate(${TRELLIS.x} ${TRELLIS.y})`}>
+            <Trellis land={land} />
+          </g>
+
+          {/* 대리석 분수 */}
+          <g transform={`translate(${FOUNTAIN.x} ${FOUNTAIN.y})`}>
+            <StoneSteps night={night} />
+            <FountainArt night={night} />
+          </g>
+        </>
+      )}
+
+      {/* 나무와 꽃: 먼 것부터 */}
+      <g style={painted ? { filter: night ? "saturate(0.68) brightness(0.83)" : "saturate(0.68)" } : undefined}>
+        {things.map((t) => {
+          if (t.kind === "mass") {
             return (
-              <g key={seed.id} transform={`translate(${px} -30)`}>
+              <g key={`m${t.i}`} transform={`translate(${t.x} ${t.y}) scale(${depthScale(t.y) * 1.05})`}>
+                <Hydrangea v={t.v} land={land} />
+              </g>
+            );
+          }
+          if (t.kind === "wild") {
+            // 고를 수 없는 들꽃: 감정 여덟 가지를 돌려 가며 만개로
+            return (
+              <g key={`w${t.i}`} transform={`translate(${t.x} ${t.y}) scale(${depthScale(t.y) * 0.95})`}>
+                <PlantArt emotion={EMOTION_KEYS[(t.i * 3) % EMOTION_KEYS.length]} stage={3} swayDelay={t.i % 6} />
+              </g>
+            );
+          }
+          if (t.kind === "tree") {
+            const k = depthScale(t.y) * 0.95;
+            return (
+              <g key={t.item.id} transform={`translate(${t.x} ${t.y}) scale(${k})`}>
                 {pickable(
-                  { kind: "seed", id: seed.id },
-                  `씨앗: ${seed.dream}`,
+                  { kind: "tree", id: t.item.id },
+                  `기억의 나무: ${t.item.title}`,
+                  { x: t.x, y: t.y - 120 * k },
                   <>
-                    <circle className="g-ring" cx="0" cy="-16" r="18" fill="none" stroke="#F6D27A" strokeWidth="2" opacity={isOn("seed", seed.id) ? 1 : 0} />
-                    <rect x="-14" y="-40" width="28" height="42" fill="transparent" />
+                    <ellipse className="g-ring" cx="0" cy="2" rx="74" ry="14" fill="none" stroke="#F6D27A" strokeWidth="3" opacity={isOn("tree", t.item.id) ? 1 : 0} />
                     <g className="g-lift">
-                      <SeedPot glow={night || isOn("seed", seed.id)} />
+                      <Watercolor><TreeArt land={land} night={night} winter={winter} /></Watercolor>
                     </g>
                   </>,
                 )}
               </g>
             );
-          })}
-        </Greenhouse>
-      </g>
-
-      {/* 오솔길 */}
-      <path d="M540 720 C 600 640 690 590 760 530 C 830 470 880 430 912 392 L948 392 C 930 432 900 480 850 540 C 790 610 740 660 720 720Z" fill="url(#path)" />
-      <g fill={night ? "#A9A28C" : "#F7F0DD"} opacity="0.9">
-        <ellipse cx="640" cy="690" rx="26" ry="8" />
-        <ellipse cx="700" cy="624" rx="22" ry="7" />
-        <ellipse cx="770" cy="562" rx="18" ry="6" />
-        <ellipse cx="832" cy="500" rx="14" ry="5" />
-        <ellipse cx="880" cy="446" rx="11" ry="4" />
-        <ellipse cx="916" cy="406" rx="8" ry="3" />
-      </g>
-
-      {/* 대리석 분수 */}
-      <g transform={`translate(${FOUNTAIN.x} ${FOUNTAIN.y})`}>
-        <FountainArt night={night} />
-      </g>
-
-      {/* 나무와 꽃: 먼 것부터 */}
-      {things.map((t) => {
-        if (t.kind === "mass") {
+          }
+          const plant = garden.plants.find((p) => p.id === t.item.id)!;
+          const stage = growthStage(plant, now);
+          const e = EMOTIONS[plant.emotion];
           return (
-            <g key={`m${t.i}`} transform={`translate(${t.x} ${t.y}) scale(${depthScale(t.y) * 1.05})`}>
-              <FlowerMass v={t.v} land={land} />
-            </g>
-          );
-        }
-        if (t.kind === "arch") {
-          return (
-            <g key={`a${t.i}`} transform={`translate(${t.x} ${t.y}) scale(${depthScale(t.y) * 0.95})`}>
-              <RoseArch land={land} />
-            </g>
-          );
-        }
-        if (t.kind === "wild") {
-          // 고를 수 없는 들꽃: 감정 여덟 가지를 돌려 가며 만개로
-          return (
-            <g key={`w${t.i}`} transform={`translate(${t.x} ${t.y}) scale(${depthScale(t.y) * 0.95})`}>
-              <PlantArt emotion={EMOTION_KEYS[(t.i * 3) % EMOTION_KEYS.length]} stage={3} swayDelay={t.i % 6} />
-            </g>
-          );
-        }
-        if (t.kind === "tree") {
-          const k = depthScale(t.y) * 0.95;
-          return (
-            <g key={t.item.id} transform={`translate(${t.x} ${t.y}) scale(${k})`}>
+            <g key={plant.id} transform={`translate(${t.x} ${t.y}) scale(${t.scale * 1.2})`}>
               {pickable(
-                { kind: "tree", id: t.item.id },
-                `기억의 나무: ${t.item.title}`,
+                { kind: "plant", id: plant.id },
+                `${e.label}의 ${e.plant}`,
+                { x: t.x, y: t.y - 55 * t.scale },
                 <>
-                  <ellipse className="g-ring" cx="0" cy="2" rx="74" ry="14" fill="none" stroke="#F6D27A" strokeWidth="3" opacity={isOn("tree", t.item.id) ? 1 : 0} />
+                  <ellipse className="g-ring" cx="0" cy="1" rx="28" ry="7" fill="none" stroke="#F6D27A" strokeWidth="2.4" opacity={isOn("plant", plant.id) ? 1 : 0} />
+                  {isOn("plant", plant.id) && <circle cx="0" cy="-50" r="56" fill="url(#lantern-glow)" opacity="0.5" />}
+                  <rect x="-26" y="-120" width="52" height="124" fill="transparent" />
                   <g className="g-lift">
-                    <TreeArt land={land} night={night} winter={winter} />
+                    <Watercolor><PlantArt emotion={plant.emotion} stage={stage} swayDelay={hash(plant.id) % 6} /></Watercolor>
                   </g>
                 </>,
               )}
             </g>
           );
-        }
-        const plant = garden.plants.find((p) => p.id === t.item.id)!;
-        const stage = growthStage(plant, now);
-        const e = EMOTIONS[plant.emotion];
-        return (
-          <g key={plant.id} transform={`translate(${t.x} ${t.y}) scale(${t.scale * 1.2})`}>
-            {pickable(
-              { kind: "plant", id: plant.id },
-              `${e.label}의 ${e.plant}`,
-              <>
-                <ellipse className="g-ring" cx="0" cy="1" rx="28" ry="7" fill="none" stroke="#F6D27A" strokeWidth="2.4" opacity={isOn("plant", plant.id) ? 1 : 0} />
-                {isOn("plant", plant.id) && <circle cx="0" cy="-50" r="56" fill="url(#lantern-glow)" opacity="0.5" />}
-                <rect x="-26" y="-120" width="52" height="124" fill="transparent" />
-                <g className="g-lift">
-                  <PlantArt emotion={plant.emotion} stage={stage} swayDelay={hash(plant.id) % 6} />
-                </g>
-              </>,
-            )}
-          </g>
-        );
-      })}
-
-      {/* 앞쪽 풀잎 */}
-      <g fill={land.meadowDeep}>
-        {Array.from({ length: 34 }, (_, i) => {
-          const x = i * 36 + ((i * 17) % 20);
-          const h = 22 + ((i * 29) % 26);
-          return <path key={i} className="g-sway" style={{ animationDelay: `${-(i % 5)}s` }} d={`M${x} 720 q ${-4} ${-h * 0.6} ${-10 + (i % 3) * 8} ${-h} q 8 ${h * 0.5} 6 ${h}Z M${x + 8} 720 q 4 ${-h * 0.5} 12 ${-h * 0.8} q -4 ${h * 0.5} -6 ${h * 0.8}Z`} opacity="0.85" />;
         })}
       </g>
 
-      {/* 카메라 앞: 드리운 가지와 흐릿한 꽃 */}
-      <FrameBranches land={land} width={SCENE.width} />
-      <ForegroundBokeh width={SCENE.width} height={SCENE.height} />
+      {!painted && (
+        <>
+          {/* 앞쪽 풀잎 */}
+          <g fill={land.meadowDeep}>
+            {Array.from({ length: 34 }, (_, i) => {
+              const x = i * 36 + ((i * 17) % 20);
+              const h = 22 + ((i * 29) % 26);
+              return <path key={i} className="g-sway" style={{ animationDelay: `${-(i % 5)}s` }} d={`M${x} 720 q ${-4} ${-h * 0.6} ${-10 + (i % 3) * 8} ${-h} q 8 ${h * 0.5} 6 ${h}Z M${x + 8} 720 q 4 ${-h * 0.5} 12 ${-h * 0.8} q -4 ${h * 0.5} -6 ${h * 0.8}Z`} opacity="0.85" />;
+            })}
+          </g>
+
+          {/* 카메라 앞: 드리운 가지와 흐릿한 꽃 */}
+          <BigLeaves land={land} x={25} y={710} />
+          <BigLeaves land={land} x={1175} y={710} flip />
+          <Fairy x={510} y={575} dress="#D9B8E8" hair="#684B42" delay={1} />
+          <Fairy x={715} y={530} dress="#F4B8C9" hair="#795B48" delay={2} flying />
+          <FrameBranches land={land} width={SCENE.width} />
+          <ForegroundBokeh width={SCENE.width} height={SCENE.height} />
+        </>
+      )}
 
       {/* 날리는 꽃잎·잎·눈, 떠다니는 빛 */}
       <g style={{ pointerEvents: "none" }}>
@@ -405,8 +480,36 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, dec
       </g>
 
       {/* 빛 번짐과 가장자리 그늘 */}
-      <rect width={SCENE.width} height={SCENE.height} fill="url(#wash)" style={{ pointerEvents: "none" }} />
+      {!painted && <rect width={SCENE.width} height={SCENE.height} fill="url(#wash)" style={{ pointerEvents: "none" }} />}
       <rect width={SCENE.width} height={SCENE.height} fill="url(#vignette)" style={{ pointerEvents: "none" }} />
+      {birds && <BirdVisit />}
+      {placing && (
+        <g aria-hidden="true" pointerEvents="none">
+          {DECOR_PLOTS.map((plot) => <rect key={plot.x} {...plot} rx="15" fill="#F7F4DD" fillOpacity="0.3"
+            stroke="#5D735E" strokeWidth="3" strokeDasharray="8 5" />)}
+        </g>
+      )}
+      {onSecret && !placing && <SecretChestArt onOpen={onSecret} />}
+      {host && (
+        <g role={onHost ? "button" : undefined} tabIndex={onHost ? 0 : undefined}
+          aria-label={`${host.name} · ${HOST_COPY.talk}`} className={onHost ? "cursor-pointer" : undefined}
+          onClick={onHost} onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              onHost?.();
+            }
+          }}>
+          <rect x={hostPosition.x - 37} y={hostPosition.y - 106} width="74" height="112" rx="14" fill="transparent" />
+          <AvatarArt at={hostPosition} animal={host.animal} activity={host.activity} coat={host.coat} fur={host.fur} facing="left" name={host.name} />
+        </g>
+      )}
+      {destination && (
+        <g aria-hidden="true" pointerEvents="none" transform={`translate(${destination.x} ${destination.y})`}>
+          <ellipse rx="11" ry="5" fill="#F6E8B5" fillOpacity="0.5" stroke="#596E59" strokeWidth="1.5" />
+          <circle r="2" fill="#596E59" />
+        </g>
+      )}
+      {avatar && <AvatarArt at={avatar} animal={look.animal} coat={look.coat} fur={look.fur} facing={avatar.facing} moving={moving} name={avatarName ?? WALK_COPY.walker} />}
     </svg>
   );
 }

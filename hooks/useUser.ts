@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getBrowserClient } from "@/lib/supabase/client";
+import { chosenGardenerName } from "@/lib/auth-rules";
 import { supabaseEnv } from "@/lib/supabase/config";
 
 export function useUser() {
@@ -24,6 +25,7 @@ export function useUser() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const nickname = (user?.user_metadata?.nickname as string | undefined) ?? user?.email?.split("@")[0] ?? null;
-  return { user, nickname, loading, configured: supabaseEnv() !== null };
+  const chosenName = chosenGardenerName(user?.user_metadata?.nickname);
+  const nickname = chosenName ?? user?.email?.split("@")[0] ?? null;
+  return { user, nickname, chosenName, loading, configured: supabaseEnv() !== null };
 }

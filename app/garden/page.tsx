@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/AppShell";
-import { GardenView } from "@/components/garden/GardenView";
+import { JournalGarden } from "@/components/garden/JournalGarden";
 import { SAMPLE_GARDEN } from "@/lib/sample-garden";
 
 export const metadata: Metadata = { title: "나의 정원" };
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "나의 정원" };
 export default function GardenPage() {
   return (
     <AppShell active="garden">
-      <GardenView garden={SAMPLE_GARDEN} />
+      <JournalGarden sample={SAMPLE_GARDEN} />
       {/* 첫 화면에서 덮은 빛이 걷히며 정원이 나타난다 */}
       <div aria-hidden="true" className="veil veil-out pointer-events-none fixed inset-0 z-50" />
     </AppShell>

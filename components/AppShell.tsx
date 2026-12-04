@@ -1,3 +1,4 @@
+import { GardenTransitionLink } from "./GardenTransitionLink";
 // 모든 화면을 감싸는 틀: 위쪽 머리띠(PC) + 아래쪽 탭(모바일).
 // 아직 만들지 않은 메뉴는 '곧' 표시로 둔다. 단계마다 하나씩 열린다.
 import Link from "next/link";
@@ -17,13 +18,13 @@ const NAV: { key: NavKey; label: string; href: string | null; icon: ReactNode }[
   {
     key: "record",
     label: "마음 심기",
-    href: null,
+    href: "/record",
     icon: <path d="M12 5v14M5 12h14M12 5c2 0 3 1 3 3" />,
   },
   {
     key: "explore",
     label: "정원 산책",
-    href: null,
+    href: "/explore",
     icon: <path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11Zm0-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />,
   },
   {
@@ -68,9 +69,9 @@ export function AppShell({ active, children }: { active: NavKey; children: React
           <nav aria-label="주 메뉴" className="hidden items-center gap-1 md:flex">
             {NAV.map((n) =>
               n.href ? (
-                <Link key={n.key} href={n.href} aria-current={active === n.key ? "page" : undefined} className={`rounded-full px-4 py-2 text-sm transition ${active === n.key ? "bg-linen text-olive-deep" : "text-ink-soft hover:text-ink"}`}>
+                <GardenTransitionLink key={n.key} href={n.href} aria-current={active === n.key ? "page" : undefined} className={`rounded-full px-4 py-2 text-sm transition ${active === n.key ? "bg-linen text-olive-deep" : "text-ink-soft hover:text-ink"}`}>
                   {n.label}
-                </Link>
+                </GardenTransitionLink>
               ) : (
                 <span key={n.key} aria-disabled="true" className="flex cursor-default items-center gap-1.5 rounded-full px-4 py-2 text-sm text-ink-faint">
                   {n.label}
@@ -99,9 +100,9 @@ export function AppShell({ active, children }: { active: NavKey; children: React
             return (
               <li key={n.key}>
                 {n.href ? (
-                  <Link href={n.href} aria-current={on ? "page" : undefined}>
+                  <GardenTransitionLink href={n.href} aria-current={on ? "page" : undefined}>
                     {body}
-                  </Link>
+                  </GardenTransitionLink>
                 ) : (
                   <span aria-disabled="true">{body}</span>
                 )}

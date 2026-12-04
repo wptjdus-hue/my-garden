@@ -11,6 +11,10 @@ export interface AuthInput {
 export const PASSWORD_MIN = 8;
 export const NICKNAME_MAX = 12;
 
+export function chosenGardenerName(value: unknown): string | null {
+  return typeof value === "string" ? value.trim() || null : null;
+}
+
 // 칸별 오류. 문제없으면 빈 객체.
 export function validateAuth(mode: AuthMode, input: AuthInput): Partial<Record<keyof AuthInput, string>> {
   const errors: Partial<Record<keyof AuthInput, string>> = {};

@@ -30,17 +30,6 @@ export function Cumulus({ x, y, s = 1, dim = false }: { x: number; y: number; s?
   );
 }
 
-// ── 멀리 선 사이프러스 (안개에 묻혀 푸르스름) ──
-export function Cypress({ x, y, h, color }: { x: number; y: number; h: number; color: string }) {
-  const w = h * 0.13;
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <path d={`M0 0 C ${-w * 1.2} ${-h * 0.2} ${-w} ${-h * 0.7} 0 ${-h} C ${w} ${-h * 0.7} ${w * 1.2} ${-h * 0.2} 0 0Z`} fill={color} />
-      <path d={`M${-w * 0.2} ${-h * 0.15} C ${-w * 0.8} ${-h * 0.4} ${-w * 0.6} ${-h * 0.75} 0 ${-h * 0.95}`} stroke="#FFFBE8" strokeOpacity="0.25" strokeWidth={w * 0.35} fill="none" />
-    </g>
-  );
-}
-
 // ── 대리석 분수 ── (0,0) 은 아래 수반 한가운데
 export function FountainArt({ night }: { night: boolean }) {
   const water = night ? "#DCE6F5" : "#FFFFFF";
@@ -90,54 +79,6 @@ export function FountainArt({ night }: { night: boolean }) {
         <ellipse cy="-66" rx="60" ry="8" />
         <ellipse cy="0" rx="110" ry="12" />
       </g>
-    </g>
-  );
-}
-
-// ── 장미 아치 ── (0,0) 은 두 기둥 사이 땅. 폭 150, 높이 약 190
-export function RoseArch({ land }: { land: LandColors }) {
-  const greens = [land.canopy[2], land.canopy[1], land.canopy[0]];
-  const leaves: [number, number, number, number][] = [];
-  const roses: [number, number, number, number][] = [];
-  // 기둥을 타고 오르는 잎
-  for (let i = 0; i < 11; i++) {
-    const y = -8 - i * 12;
-    for (const side of [-71, 71]) {
-      leaves.push([side + ((i * 7) % 9) - 4, y, 9 + (i % 3) * 2, i % 3]);
-      if (i % 3 === 1) roses.push([side + ((i * 5) % 11) - 5, y - 4, 4 + (i % 2), i % 4]);
-    }
-  }
-  // 아치 위
-  for (let a = 180; a <= 360; a += 11) {
-    const rad = (a * Math.PI) / 180;
-    const x = r2(71 * Math.cos(rad));
-    const y = r2(-132 + 62 * Math.sin(rad));
-    leaves.push([x, y, 12 + (a % 3) * 2, (a / 11) % 3 | 0]);
-    roses.push([r2(x + ((a * 3) % 9) - 4), r2(y - 5), 4.5 + (a % 2), (a / 11) % 4 | 0]);
-  }
-  const roseColors = ["#F2B8BC", "#FBD3C2", "#FFF4EE", "#EE9EA8"];
-  return (
-    <g>
-      <ellipse cx="0" cy="4" rx="96" ry="12" fill="#3E4A2F" opacity="0.15" />
-      <g fill="#F6F2E9" stroke="#D8CFBE" strokeWidth="1.2">
-        <rect x="-75" y="-132" width="8" height="134" rx="2" />
-        <rect x="67" y="-132" width="8" height="134" rx="2" />
-      </g>
-      <path d="M-71 -132 A71 62 0 0 1 71 -132" stroke="#F6F2E9" strokeWidth="7" fill="none" />
-      {leaves.map(([x, y, r, c], i) => (
-        <circle key={i} cx={x} cy={y} r={r} fill={greens[c]} />
-      ))}
-      {leaves
-        .filter((_, i) => i % 2 === 0)
-        .map(([x, y, r], i) => (
-          <circle key={`h${i}`} cx={x - r * 0.3} cy={y - r * 0.35} r={r * 0.45} fill="#F3F6C8" opacity="0.35" />
-        ))}
-      {roses.map(([x, y, r, c], i) => (
-        <g key={`r${i}`}>
-          <circle cx={x} cy={y} r={r} fill={roseColors[c]} />
-          <circle cx={x - r * 0.3} cy={y - r * 0.3} r={r * 0.45} fill="#FFFFFF" opacity="0.55" />
-        </g>
-      ))}
     </g>
   );
 }
@@ -213,6 +154,132 @@ export function ForegroundBokeh({ width, height }: { width: number; height: numb
     <g filter="url(#bokeh)" opacity="0.75" style={{ pointerEvents: "none" }}>
       {dots.map(([x, y, r, c], i) => (
         <circle key={i} cx={x} cy={y} r={r} fill={c} />
+      ))}
+    </g>
+  );
+}
+
+// ── 안개 낀 숲 ── 흐릿한 큰 나무 덩어리를 겹쳐 붓으로 칠한 듯한 배경을 만든다
+export function MistyWoods({ land }: { land: LandColors }) {
+  const [hi, mid, deep] = land.canopy;
+  const back: [number, number, number][] = [
+    [120, 250, 150], [330, 200, 130], [520, 236, 120], [700, 196, 140], [880, 226, 130], [1080, 240, 150],
+    [600, 300, 170], [250, 320, 150], [960, 320, 160],
+  ];
+  const near: [number, number, number][] = [
+    [30, 170, 170], [160, 80, 130], [70, 340, 150], [230, 250, 90],
+    [1170, 160, 170], [1050, 70, 130], [1140, 340, 150], [980, 250, 90],
+  ];
+  const bushes: [number, number, number][] = Array.from({ length: 26 }, (_, i) => [i * 48, 384 + ((i * 13) % 11), 30 + ((i * 17) % 22)]);
+  return (
+    <g style={{ pointerEvents: "none" }}>
+      <g filter="url(#woods-far)" opacity="0.7">
+        {back.map(([x, y, r], i) => (
+          <g key={i}>
+            <circle cx={x} cy={y} r={r} fill={mid} />
+            <circle cx={r2(x - r * 0.3)} cy={r2(y - r * 0.35)} r={r2(r * 0.6)} fill={hi} opacity="0.85" />
+          </g>
+        ))}
+      </g>
+      <g filter="url(#woods-near)">
+        {near.map(([x, y, r], i) => (
+          <g key={i}>
+            <circle cx={x} cy={y} r={r} fill={deep} />
+            <circle cx={r2(x + (x < 600 ? r * 0.25 : -r * 0.25))} cy={r2(y - r * 0.2)} r={r2(r * 0.7)} fill={mid} opacity="0.9" />
+            <circle cx={r2(x + (x < 600 ? r * 0.4 : -r * 0.4))} cy={r2(y - r * 0.45)} r={r2(r * 0.35)} fill={hi} opacity="0.8" />
+          </g>
+        ))}
+      </g>
+      <g filter="url(#woods-bush)">
+        {bushes.map(([x, y, r], i) => (
+          <g key={i}>
+            <circle cx={x} cy={y} r={r} fill={i % 3 === 0 ? deep : mid} />
+            <circle cx={x - 6} cy={y - r * 0.4} r={r2(r * 0.45)} fill={hi} opacity="0.7" />
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
+
+// ── 덩굴 아치 ── 분수 뒤에 선 가는 쇠 아치. (0,0) 은 두 기둥 사이 땅, 폭 180, 높이 260
+export function Trellis({ land }: { land: LandColors }) {
+  const leaves: [number, number, number, number][] = [];
+  for (let i = 0; i < 12; i++) {
+    for (const side of [-90, 90]) leaves.push([side + ((i * 7) % 11) - 5, -10 - i * 14, 7 + (i % 3) * 2, i % 3]);
+  }
+  for (let a = 180; a <= 360; a += 9) {
+    const rad = (a * Math.PI) / 180;
+    leaves.push([r2(90 * Math.cos(rad) + ((a * 3) % 9) - 4), r2(-170 + 90 * Math.sin(rad) + ((a * 5) % 7) - 3), 8 + (a % 3) * 2, (a / 9) % 3 | 0]);
+  }
+  const greens = [land.canopy[2], land.canopy[1], land.canopy[0]];
+  const blooms = ["#F6C9D6", "#FBE3EA", "#E9A3B9"];
+  return (
+    <g style={{ pointerEvents: "none" }}>
+      {/* 아치 안쪽의 짙은 숲 그늘 → 분수가 또렷이 보인다 */}
+      <path d="M-84 0 L-84 -170 A84 84 0 0 1 84 -170 L84 0Z" fill="#46604A" opacity="0.55" filter="url(#soft)" />
+      <g stroke="#E8E1D0" strokeWidth="3.5" fill="none" opacity="0.9">
+        <path d="M-90 0 L-90 -170 A90 90 0 0 1 90 -170 L90 0" />
+        <path d="M-80 0 L-80 -170 A80 80 0 0 1 80 -170 L80 0" strokeWidth="1.6" />
+      </g>
+      <g opacity="0.92">
+        {leaves.map(([x, y, r, c], i) => (
+          <circle key={i} cx={x} cy={y} r={r} fill={greens[c]} />
+        ))}
+        {leaves
+          .filter((_, i) => i % 3 === 0)
+          .map(([x, y, r], i) => (
+            <circle key={`b${i}`} cx={x + 2} cy={y - 2} r={r2(r * 0.5)} fill={blooms[i % 3]} />
+          ))}
+      </g>
+    </g>
+  );
+}
+
+// ── 수국 ── 작은 꽃잎이 모인 둥근 꽃송이 서너 개. v 는 색 묶음 번호
+const HYDRANGEA = [
+  ["#F6C9D6", "#E9A3B9", "#FBE3EA"],
+  ["#C7D3EE", "#9FB2DE", "#E6ECF8"],
+  ["#DCCBEA", "#BBA2D6", "#F1E8F7"],
+  ["#FBF3EE", "#EBD9D4", "#FFFFFF"],
+];
+const HEADS: [number, number, number][] = [[-22, -24, 18], [20, -26, 17], [0, -40, 19], [-8, -14, 14], [26, -12, 13]];
+const FLORETS: [number, number][] = [[0, 0], [-8, -4], [7, -5], [-5, 7], [6, 6], [-10, 4], [10, 1], [1, -10]];
+
+export function Hydrangea({ v, land }: { v: number; land: LandColors }) {
+  const [base, deep, light] = HYDRANGEA[v % HYDRANGEA.length];
+  return (
+    <g>
+      <ellipse cx="0" cy="2" rx="44" ry="8" fill="#3E4A2F" opacity="0.14" />
+      {[[-30, -6], [30, -6], [-14, -2], [14, -2], [0, -8]].map(([x, y], i) => (
+        <ellipse key={i} cx={x} cy={y} rx="16" ry="9" fill={land.canopy[i % 2 === 0 ? 2 : 1]} transform={`rotate(${x / 2} ${x} ${y})`} />
+      ))}
+      {HEADS.slice(0, 3 + (v % 3)).map(([hx, hy, hr], h) => (
+        <g key={h}>
+          <circle cx={hx} cy={hy} r={hr} fill={deep} opacity="0.85" />
+          {FLORETS.map(([fx, fy], i) => (
+            <circle key={i} cx={r2(hx + fx * (hr / 14))} cy={r2(hy + fy * (hr / 14))} r={r2(hr * 0.36)} fill={i % 3 === 0 ? light : base} />
+          ))}
+          <circle cx={r2(hx - hr * 0.35)} cy={r2(hy - hr * 0.4)} r={r2(hr * 0.4)} fill="#FFFFFF" opacity="0.35" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+// ── 카메라 앞 큰 잎 ── 연못가에 늘어진 넓은 잎 (오른쪽 아래 모서리)
+export function BigLeaves({ land, x, y, flip = false }: { land: LandColors; x: number; y: number; flip?: boolean }) {
+  const leaves: [number, number, number, number][] = [
+    [0, 0, -30, 70], [-60, 10, -60, 60], [-30, -40, -10, 64], [40, -30, 20, 58], [-100, 30, -80, 50], [10, -70, 5, 50],
+  ];
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`} filter="url(#frame-blur)" style={{ pointerEvents: "none" }}>
+      {leaves.map(([lx, ly, rot, len], i) => (
+        <g key={i} transform={`translate(${lx} ${ly}) rotate(${rot})`}>
+          <path d={`M0 0 C ${-len * 0.45} ${-len * 0.4} ${-len * 0.3} ${-len} 0 ${-len * 1.1} C ${len * 0.3} ${-len} ${len * 0.45} ${-len * 0.4} 0 0Z`} fill={land.canopy[i % 2 === 0 ? 1 : 2]} />
+          <path d={`M0 0 L0 ${-len * 1.05}`} stroke={land.canopy[0]} strokeWidth="1.6" opacity="0.8" />
+          <path d={`M0 0 C ${-len * 0.3} ${-len * 0.4} ${-len * 0.2} ${-len * 0.9} 0 ${-len * 1.05}Z`} fill="#F4F7C6" opacity="0.18" />
+        </g>
       ))}
     </g>
   );

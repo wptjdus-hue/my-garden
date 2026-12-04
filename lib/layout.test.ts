@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARCH_SPOTS, depthScale, flowerMassSpots, insidePond, lushSpots, onPath, placeItems, PLANT_SLOTS, SCENE } from "./layout";
+import { depthScale, flowerMassSpots, isOpenGround, lushSpots, placeItems, PLANT_SLOTS, SCENE, TREE_SLOTS } from "./layout";
 import { dim, landFor, LANDS } from "./palette";
 import { EMOTION_KEYS, EMOTIONS } from "./emotions";
 
@@ -77,32 +77,19 @@ describe("emotions", () => {
   });
 });
 
-describe("lushSpots", () => {
-  it("연못·오솔길 위에는 꽃을 두지 않는다", () => {
-    const spots = lushSpots();
-    expect(spots.length).toBeGreaterThan(50);
-    for (const s of spots) {
-      expect(insidePond(s.x, s.y)).toBe(false);
-      expect(onPath(s.x, s.y)).toBe(false);
-    }
+describe("정원 뼈대 피하기", () => {
+  it("식물·나무 자리는 모두 심을 수 있는 땅 (연못·돌다리·분수·온실 밖)", () => {
+    for (const s of [...PLANT_SLOTS, ...TREE_SLOTS]) expect(isOpenGround(s.x, s.y), `${s.x},${s.y}`).toBe(true);
+  });
+
+  it("들꽃·꽃 덩어리도 연못·가운데를 피한다", () => {
+    const all = [...lushSpots(), ...flowerMassSpots()];
+    expect(all.length).toBeGreaterThan(40);
+    for (const s of all) expect(isOpenGround(s.x, s.y), `${s.x},${s.y}`).toBe(true);
   });
 
   it("같은 입력이면 같은 자리", () => {
     expect(lushSpots()).toEqual(lushSpots());
-  });
-});
-
-describe("flowerMassSpots", () => {
-  it("오솔길 위·연못(분수) 안에는 꽃 덩어리를 두지 않는다", () => {
-    const spots = flowerMassSpots();
-    expect(spots.length).toBeGreaterThan(30);
-    for (const s of spots) {
-      expect(onPath(s.x, s.y)).toBe(false);
-      expect(insidePond(s.x, s.y)).toBe(false);
-    }
-  });
-
-  it("장미 아치는 오솔길을 가로지른다 (가운데가 길 위)", () => {
-    for (const a of ARCH_SPOTS) expect(onPath(a.x, a.y)).toBe(true);
+    expect(flowerMassSpots()).toEqual(flowerMassSpots());
   });
 });

@@ -3,6 +3,7 @@ import { EMOTIONS } from "@/lib/emotions";
 import { daysSince, formatKoreanDate, growthStage, STAGE_LABELS, type Garden } from "@/lib/garden";
 import { LANDS } from "@/lib/palette";
 import { PlantThumb } from "./PlantArt";
+import { Watercolor } from "./Watercolor";
 import { TreeArt } from "./TreeArt";
 import { SeedPot } from "./Greenhouse";
 import type { Pick } from "./GardenScene";
@@ -115,14 +116,16 @@ export function DetailPanel({ garden, pick, now }: { garden: Garden; pick: Pick 
       <article className="paper-card p-5 sm:p-6" aria-live="polite">
         <div className="flex gap-4">
           <Thumb viewBox="-110 -300 220 310">
-            <TreeArt land={LANDS.summer} night={false} winter={false} />
+            <Watercolor>
+              <TreeArt land={LANDS.summer} night={false} winter={false} />
+            </Watercolor>
           </Thumb>
           <div className="min-w-0">
             <p className="text-xs tracking-wide text-ink-soft">기억의 나무</p>
-            <h2 className="mt-1 font-serif text-2xl leading-snug text-ink">{t.title}</h2>
+            <h2 className="mt-1 break-words font-serif text-2xl leading-snug text-ink">{t.title}</h2>
           </div>
         </div>
-        <p className="mt-5 font-serif text-[15px] leading-7 text-ink">{t.story}</p>
+        <p className="mt-5 whitespace-pre-wrap break-words font-serif text-[15px] leading-7 text-ink">{t.story}</p>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-beige/80 pt-4 text-xs text-ink-soft">
           <span>{formatKoreanDate(t.plantedAt)}에 심음</span>
           <PrivacyChip isPublic={t.isPublic} />
@@ -141,7 +144,7 @@ export function DetailPanel({ garden, pick, now }: { garden: Garden; pick: Pick 
         </Thumb>
         <div className="min-w-0">
           <p className="text-xs tracking-wide text-ink-soft">온실의 씨앗 · 꿈</p>
-          <h2 className="mt-1 font-serif text-2xl leading-snug text-ink">{s.dream}</h2>
+          <h2 className="mt-1 break-words font-serif text-2xl leading-snug text-ink">{s.dream}</h2>
           <p className="mt-1 text-sm text-ink-soft">서두르지 않아도 온실 안에서 자라고 있어요.</p>
         </div>
       </div>
