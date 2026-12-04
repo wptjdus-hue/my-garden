@@ -13,3 +13,19 @@ describe("구경하기", () => {
     expect(viewSpotOf(undefined)).toBeNull();
   });
 });
+
+import { gardenViewSpot } from "./view-spots";
+import { walkLayout } from "./garden-avatar";
+
+describe("내 정원 스타일별 구경거리와 땅", () => {
+  it("연못 · 탁 트인 · 온실 정원은 서로 다른 구경거리를 갖고 분수는 연못 곁에만 둔다", () => {
+    const labels = [{ painted: true }, { open: true }, { lush: true }].map((style) => gardenViewSpot(style).label);
+    expect(new Set(labels).size).toBe(3);
+    expect(labels.every((label) => !label.includes("분수"))).toBe(true);
+  });
+  it("연못이 없는 정원은 땅이 이어져 있고 연못 정원만 다리를 건넌다", () => {
+    expect(walkLayout(undefined, false, true)).toBe("open");
+    expect(walkLayout(undefined, true, false)).toBe("bridge");
+    expect(walkLayout("space")).toBe("stones");
+  });
+});

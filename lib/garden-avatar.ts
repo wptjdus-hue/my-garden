@@ -12,13 +12,14 @@ export interface AvatarPosition extends Point {
 // 땅 모양: bridge 는 두 화단 사이 다리 · open 은 끊김 없이 이어진 땅 · stones 는 낮게 떠 있는 가운데 섬
 export type WalkLayout = "bridge" | "open" | "stones";
 
-export function walkLayout(scenery?: string): WalkLayout {
+export function walkLayout(scenery?: string, painted = true, noPond = false): WalkLayout {
   if (scenery === "space") return "stones";
-  return scenery ? "open" : "bridge";
+  if (scenery) return "open";
+  return !painted && noPond ? "open" : "bridge";
 }
 
 function paths(painted: boolean, layout: WalkLayout = "bridge") {
-  const [left, right, bankEdge, bridgeTop, bridgeBottom] = !painted ? [322, 878, 603, 562, 612]
+  const [left, right, bankEdge, bridgeTop, bridgeBottom] = !painted ? (layout === "open" ? [322, 878, 603, 379, 603] : [322, 878, 603, 562, 612])
     : layout === "open" ? [320, 783, 534, 379, 534]
     : layout === "stones" ? [320, 783, 534, 470, 534]
     : [320, 783, 534, 410, 450];

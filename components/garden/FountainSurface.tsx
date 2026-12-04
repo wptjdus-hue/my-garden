@@ -5,7 +5,7 @@ import { AVATARS, type AvatarChoice } from "@/lib/avatar-choices";
 import { FOUNTAIN_VIEW_COPY as copy } from "@/lib/brand";
 import type { TimeOfDay } from "@/lib/garden";
 import { lookOf } from "@/lib/fountain-look";
-import { viewSpotOf } from "@/lib/view-spots";
+import type { ViewSpot } from "@/lib/view-spots";
 import { SurfaceBackdrop } from "./SurfaceBackdrops";
 import { FACE_VIEW, FluffyPortrait } from "./FluffyPortrait";
 
@@ -22,8 +22,8 @@ const COLORS: Record<TimeOfDay, [string, string]> = {
   night: ["#7F929F", "#364B66"],
 };
 
-export function FountainSurface({ choice, time, look: lookCode, place, onClose }: { choice: AvatarChoice; time: TimeOfDay; look: number; place?: string; onClose: () => void }) {
-  const spot = viewSpotOf(place);
+export function FountainSurface({ choice, time, look: lookCode, spot, onClose }: { choice: AvatarChoice; time: TimeOfDay; look: number; spot: ViewSpot; onClose: () => void }) {
+  const own = spot.kind === "pond"; // 연못 · 분수 정원은 원래 물 그림을 쓴다
   const dialog = useRef<HTMLDialogElement>(null);
   const wash = useId();
   const vignette = useId();
@@ -38,7 +38,7 @@ export function FountainSurface({ choice, time, look: lookCode, place, onClose }
   return (
     <dialog ref={dialog} aria-labelledby="fountain-surface-title" onClose={onClose}
       className="fountain-surface fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-sage-deep p-0">
-      <h2 id="fountain-surface-title" className="sr-only">{spot?.title ?? copy.title}</h2>
+      <h2 id="fountain-surface-title" className="sr-only">{spot.title}</h2>
       <svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <linearGradient id={wash} x2="0" y2="1">
@@ -50,7 +50,7 @@ export function FountainSurface({ choice, time, look: lookCode, place, onClose }
             <stop offset="1" stopColor="#2A4755" stopOpacity="0.32" />
           </radialGradient>
         </defs>
-        {spot ? <SurfaceBackdrop kind={spot.kind} /> : (
+        {!own ? <SurfaceBackdrop kind={spot.kind} /> : (
           <>
             <rect width="1200" height="760" fill={`url(#${wash})`} />
             <image href="/fountain-water.webp" width="1200" height="760" preserveAspectRatio="xMidYMid slice" />
@@ -58,7 +58,7 @@ export function FountainSurface({ choice, time, look: lookCode, place, onClose }
           </>
         )}
         {/* 얼굴은 늘이거나 일그러뜨리지 않고 같은 비율로만 키운다 */}
-        {!spot && <g fill="none" stroke="#F4F4E0" strokeLinecap="round">
+        {own && <g fill="none" stroke="#F4F4E0" strokeLinecap="round">
           <path className="surface-ring" d="M375 419Q490 397 593 416T846 424" strokeWidth="2.1" />
           <path className="surface-ring" d="M401 366Q505 350 603 367T786 369" strokeWidth="1.4" style={{ animationDelay: "-3.8s" }} />
           {GLINTS.map(({ x, y, width }, index) => (

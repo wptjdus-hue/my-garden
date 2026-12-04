@@ -18,7 +18,7 @@ import type { SceneryKind } from "./Scenery";
 import { playGardenSound } from "@/lib/garden-sound";
 import { DecorControls } from "./DecorControls";
 import { FountainSurface } from "./FountainSurface";
-import { viewSpotOf } from "@/lib/view-spots";
+import { gardenViewSpot } from "@/lib/view-spots";
 import { nextLook } from "@/lib/fountain-look";
 import { GardenScene, type Pick } from "./GardenScene";
 
@@ -46,7 +46,8 @@ const control = "rounded-full border border-beige bg-paper px-3 py-1.5 text-sm t
 
 export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, sharedDecor, ...scene }: Props) {
   const painted = Boolean(scene.painted);
-  const layout = walkLayout(scene.scenery);
+  const layout = walkLayout(scene.scenery, painted, scene.open || scene.lush);
+  const viewSpot = gardenViewSpot(scene);
   const [avatar, setAvatar] = useState<AvatarPosition | null>(() => avatarStart(painted));
   // 처음에는 정원 전체를 보여 준다. 내 캐릭터는 처음부터 정원에 서 있고, 놀러 간 정원은 친구의 말풍선을 누르면 다가간다.
   const [camera, setCamera] = useState<Camera>(WIDE);
@@ -311,7 +312,7 @@ export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, shar
         {([[-1, 0, "←", copy.left], [1, 0, "→", copy.right], [0, -1, "↑", copy.up], [0, 1, "↓", copy.down]] as const).map(([dx, dy, arrow, label]) => (
           <button key={label} type="button" className={control} aria-label={label} onClick={() => nudge(dx, dy)}>{arrow}</button>
         ))}
-        <button type="button" className={control} onClick={lookAtWater}>{viewSpotOf(scene.scenery)?.label ?? copy.water}</button>
+        <button type="button" className={control} onClick={lookAtWater}>{viewSpot.label}</button>
         <button type="button" className={control} aria-pressed={!sound.on} onClick={sound.toggle}>{sound.on ? copy.soundOff : copy.soundOn}</button>
       </div>
       <p id="garden-walk-hint" className="mt-2 text-xs text-ink-soft">{avatar ? copy.walkHint : copy.hint}</p>
@@ -333,7 +334,7 @@ export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, shar
           ))}
         </div>
       )}
-      {viewingWater && <FountainSurface choice={avatarLook.choice} time={scene.time} look={waterLook} place={scene.scenery} onClose={() => setViewingWater(false)} />}
+      {viewingWater && <FountainSurface choice={avatarLook.choice} time={scene.time} look={waterLook} spot={viewSpot} onClose={() => setViewingWater(false)} />}
     </div>
   );
 }

@@ -49,12 +49,34 @@ export function OpenLawnExtras({ night }: { night: boolean }) {
           {[0, 1, 2].map((i) => <path key={i} d={`M${908 - i * 12} ${190 + i * 28}l-9 5 9 5Z`} fill={["#E8664F", "#F4D878", "#8CAEE8"][i]} />)}
         </>
       )}
-      <g transform="translate(250 640)">
+      <g transform="translate(735 585)">
         <path d="M-120 20 -90-30H110L140 20Z" fill="#F4E6D4" />
         {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${-100 + i * 40} ${-30}L${-124 + i * 44} 20H${-104 + i * 44}L${-80 + i * 40} -30Z`} fill="#E8665F" opacity="0.8" />)}
         <rect x="-50" y="-52" width="46" height="26" rx="5" fill="#B98B5A" /><path d="M-48-52q25-26 46 0" stroke="#8A6338" strokeWidth="4" fill="none" />
         <ellipse cx="40" cy="-34" rx="9" ry="5" fill="#FFFFFF" /><ellipse cx="62" cy="-31" rx="9" ry="5" fill="#FFFFFF" /><circle cx="40" cy="-38" r="5" fill="#E8664F" />
       </g>
+    </g>
+  );
+}
+
+// 온실 정원: 가운데 온실 문에서 앞으로 이어지는 꽃길
+export function GlassPath() {
+  return (
+    <g pointerEvents="none" aria-hidden="true">
+      <path d="M560 480H640L760 700H440Z" fill="#E9DFC8" opacity="0.92" />
+      <path d="M560 480H640L760 700H440Z" fill="none" stroke="#CDBF9E" strokeWidth="3" />
+      {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${548 - i * 24} ${520 + i * 44}h${104 + i * 48}`} stroke="#CDBF9E" strokeWidth="2" opacity="0.7" />)}
+      {Array.from({ length: 12 }, (_, i) => {
+        const y = 492 + i * 18;
+        const spread = 64 + (y - 480) * 0.38;
+        const colors = ["#F2A5BE", "#F4D878", "#B8A4E2", "#FFFFFF", "#F5B05E"];
+        return (
+          <g key={i}>
+            <circle cx={600 - spread} cy={y} r={4 + i * 0.35} fill={colors[i % 5]} /><circle cx={600 + spread} cy={y} r={4 + i * 0.35} fill={colors[(i + 2) % 5]} />
+            <circle cx={600 - spread - 9} cy={y + 4} r={3.4 + i * 0.3} fill="#6FA85E" /><circle cx={600 + spread + 9} cy={y + 4} r={3.4 + i * 0.3} fill="#6FA85E" />
+          </g>
+        );
+      })}
     </g>
   );
 }

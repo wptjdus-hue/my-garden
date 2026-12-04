@@ -12,7 +12,7 @@ import type { Point } from "@/lib/garden-camera";
 import { WALK_COPY } from "@/lib/brand";
 import { SCENERY, type SceneryKind } from "./Scenery";
 import { WaterPour } from "./WaterPour";
-import { GlassHouseFrame, OpenLawnExtras } from "./GardenFlavor";
+import { GlassHouseFrame, GlassPath, OpenLawnExtras } from "./GardenFlavor";
 import { PaperWash, Watercolor } from "./Watercolor";
 // 정원 한 장면을 그린다: 하늘 → 언덕 → 들판 → 온실·오솔길·연못 → 나무와 꽃 → 날리는 빛.
 // 그림만 맡고, 무엇을 골랐는지는 부모(GardenView)가 가진다.
@@ -137,7 +137,9 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
     ...(painted ? [] : bloomedSpots(flowerMassSpots(), garden.soil).filter((_, i) => !open || i % 3 === 0)).map((s, i) => ({ ...s, kind: "mass" as const, i })),
   ].sort((a, b) => a.y - b.y);
 
-  const greenhouse = painted ? { x: 1065, y: 396 } : GREENHOUSE;
+  const glass = !painted && lush; // 온실 정원: 가운데에 큰 온실
+  const greenhouse = painted ? { x: 1065, y: 396 } : glass ? { x: 600, y: 480 } : GREENHOUSE;
+  const greenhouseScale = glass ? 1.45 : 0.88;
   const isOn = (kind: Pick["kind"], id: string) => selected?.kind === kind && selected.id === id;
 
   // 고를 수 있는 것: 마우스·키보드 모두로 고른다.
@@ -164,7 +166,7 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
         {pickable(
           { kind: "seed", id: seed.id },
           `씨앗: ${seed.dream}`,
-          { x: greenhouse.x + px * 0.88, y: greenhouse.y - 45 },
+          { x: greenhouse.x + px * greenhouseScale, y: greenhouse.y - 51 * greenhouseScale },
           <>
             <circle className="g-ring" cx="0" cy="-16" r="18" fill="none" stroke="#F6D27A" strokeWidth="2" opacity={isOn("seed", seed.id) ? 1 : 0} />
             <rect x="-14" y="-40" width="28" height="42" fill="transparent" />
@@ -394,12 +396,16 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
       {/* 온실과 씨앗 */}
       {painted && !scenery && <PaintedWater night={night} />}
       {decor && <GardenDecorArt decor={decor} />}
-      <g transform={`translate(${greenhouse.x} ${greenhouse.y}) scale(0.88)`}>
+      <g transform={`translate(${greenhouse.x} ${greenhouse.y}) scale(${greenhouseScale})`}>
         {painted ? seeds : <Greenhouse night={night} winter={winter}>{seeds}</Greenhouse>}
       </g>
 
       {/* 오솔길 */}
-      {!painted && (
+      {glass && <GlassPath />}
+      {!painted && open && (
+        <g transform="translate(520 548) scale(1.7)"><Watercolor><TreeArt land={land} night={night} winter={winter} /></Watercolor></g>
+      )}
+      {!painted && !open && !lush && (
         <>
           <Lake night={night} />
           <StoneBridge night={night} />

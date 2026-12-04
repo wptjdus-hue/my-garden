@@ -48,7 +48,32 @@ export function SurfaceBackdrop({ kind }: { kind: SurfaceKind }) {
       </g>
     );
   }
-  const [top, bottom, light] = PALETTE[kind];
+  if (kind === "sky") {
+    return (
+      <g>
+        <defs><linearGradient id={`${id}-sk`} x2="0" y2="1"><stop stopColor="#6FB6EC" /><stop offset="1" stopColor="#DDF0FA" /></linearGradient></defs>
+        <rect width="1200" height="760" fill={`url(#${id}-sk)`} />
+        {[[220, 160, 1.6], [820, 110, 1.3], [1000, 420, 1.8], [380, 560, 1.4], [120, 400, 1]].map(([x, y, s]) => (
+          <g key={x} transform={`translate(${x} ${y}) scale(${s})`} fill="#FFFFFF" opacity="0.92"><ellipse rx="90" ry="26" /><ellipse cx="-44" cy="-16" rx="46" ry="28" /><ellipse cx="30" cy="-22" rx="52" ry="32" /></g>
+        ))}
+        <g transform="translate(980 150) rotate(18)"><path d="M0-40 26 0 0 40-26 0Z" fill="#F2A65E" /><path d="M0-40 26 0H-26Z" fill="#E8664F" /></g>
+      </g>
+    );
+  }
+  if (kind === "glass") {
+    return (
+      <g>
+        <defs><linearGradient id={`${id}-gl`} x2="0" y2="1"><stop stopColor="#BFE3C0" /><stop offset="1" stopColor="#5E9E6C" /></linearGradient></defs>
+        <rect width="1200" height="760" fill={`url(#${id}-gl)`} />
+        {[[120, 700, -30], [360, 740, 12], [820, 720, -8], [1080, 700, 28]].map(([x, y, a]) => (
+          <path key={x} d="M0 0q60-200 20-340q80 120 20 340Z" fill="#3F8A4F" opacity="0.55" transform={`translate(${x} ${y}) rotate(${a}) scale(1.6)`} />
+        ))}
+        {Array.from({ length: 60 }, (_, i) => <ellipse key={i} cx={(i * 211) % 1200} cy={(i * 97) % 760} rx={3 + (i % 4)} ry={5 + (i % 5)} fill="#FFFFFF" opacity="0.45" />)}
+        <path d="M0 250H1200M0 500H1200M300 0V760M600 0V760M900 0V760" stroke="#7B8F77" strokeWidth="8" opacity="0.7" />
+      </g>
+    );
+  }
+  const [top, bottom, light] = PALETTE[kind as keyof typeof PALETTE];
   return (
     <g>
       <defs><linearGradient id={`${id}-w`} x2="0" y2="1"><stop stopColor={top} /><stop offset="1" stopColor={bottom} /></linearGradient></defs>
