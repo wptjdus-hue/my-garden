@@ -5,7 +5,6 @@ import { AVATARS, type AvatarChoice } from "@/lib/avatar-choices";
 import { FOUNTAIN_VIEW_COPY as copy } from "@/lib/brand";
 import type { TimeOfDay } from "@/lib/garden";
 import { AvatarFace } from "./AvatarArt";
-import { Watercolor } from "./Watercolor";
 
 const GLINTS = Array.from({ length: 36 }, (_, index) => ({
   x: (index * 139 + 24) % 1140,
@@ -23,8 +22,6 @@ const COLORS: Record<TimeOfDay, [string, string]> = {
 export function FountainSurface({ choice, time, onClose }: { choice: AvatarChoice; time: TimeOfDay; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const wash = useId();
-  const refraction = useId();
-  const portraitWash = useId();
   const vignette = useId();
   const look = AVATARS[choice];
   const color = COLORS[time];
@@ -43,19 +40,6 @@ export function FountainSurface({ choice, time, onClose }: { choice: AvatarChoic
             <stop stopColor={color[0]} />
             <stop offset="1" stopColor={color[1]} />
           </linearGradient>
-          <filter id={refraction} x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.013 0.049" numOctaves="2" seed="9" result="current" />
-            <feDisplacementMap in="SourceGraphic" in2="current" scale="10" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-          <linearGradient id={portraitWash} x2="0" y2="1">
-            <stop offset="0" stopColor="white" stopOpacity="0.3" />
-            <stop offset="0.26" stopColor="white" stopOpacity="0.84" />
-            <stop offset="0.64" stopColor="white" stopOpacity="0.88" />
-            <stop offset="1" stopColor="white" stopOpacity="0.27" />
-          </linearGradient>
-          <mask id={`${portraitWash}-mask`} maskUnits="userSpaceOnUse" x="420" y="235" width="360" height="270">
-            <rect x="420" y="235" width="360" height="270" fill={`url(#${portraitWash})`} />
-          </mask>
           <radialGradient id={vignette} r="0.72">
             <stop offset="0.46" stopColor="#E9F4DD" stopOpacity="0" />
             <stop offset="1" stopColor="#2A4755" stopOpacity="0.32" />
@@ -64,9 +48,11 @@ export function FountainSurface({ choice, time, onClose }: { choice: AvatarChoic
         <rect width="1200" height="760" fill={`url(#${wash})`} />
         <image href="/fountain-water.webp" width="1200" height="760" preserveAspectRatio="xMidYMid slice" />
         <rect width="1200" height="760" fill={`url(#${wash})`} opacity={time === "night" ? 0.34 : 0.16} />
-        <g mask={`url(#${portraitWash}-mask)`} filter={`url(#${refraction})`} className="surface-portrait">
-          <g transform="translate(600 387) scale(3.5 2.6) translate(0 67)">
-            <Watercolor><AvatarFace animal={look.animal} fur={look.fur} /></Watercolor>
+        {/* 얼굴은 늘이거나 일그러뜨리지 않고 같은 비율로만 키운다 */}
+        <g className="surface-portrait">
+          <ellipse cx="600" cy="400" rx="205" ry="190" fill="#FFFFFF" opacity="0.22" />
+          <g transform="translate(600 392) scale(4.6) translate(0 58)">
+            <AvatarFace animal={look.animal} fur={look.fur} />
           </g>
         </g>
         <g fill="none" stroke="#F4F4E0" strokeLinecap="round">
