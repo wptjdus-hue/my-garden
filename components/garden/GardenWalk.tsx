@@ -14,6 +14,7 @@ import { avatarCamera, avatarStart, hostSpot, stepAvatar, walkingRoute, walkTowa
 import { hostReply, type GardenHost } from "@/lib/garden-host";
 import { HostConversation, type Turn } from "./HostConversation";
 import { SpeechBubble } from "./SpeechBubble";
+import type { SceneryKind } from "./Scenery";
 import { playGardenSound } from "@/lib/garden-sound";
 import { DecorControls } from "./DecorControls";
 import { FountainSurface } from "./FountainSurface";
@@ -26,6 +27,7 @@ interface Props {
   time: TimeOfDay;
   painted?: boolean;
   lush?: boolean;
+  scenery?: SceneryKind;
   selected?: Pick | null;
   onSelect?: (pick: Pick) => void;
   onSecret?: () => void;
@@ -40,9 +42,9 @@ const control = "rounded-full border border-beige bg-paper px-3 py-1.5 text-sm t
 
 export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, sharedDecor, ...scene }: Props) {
   const painted = Boolean(scene.painted);
-  const [avatar, setAvatar] = useState<AvatarPosition | null>(() => host ? avatarStart(painted) : null);
-  // 놀러 간 정원은 처음에 전체를 보여 주고, 친구의 인사 말풍선을 누르면 다가간다.
-  const [camera, setCamera] = useState<Camera>(() => avatar && !host ? avatarCamera(avatar) : WIDE);
+  const [avatar, setAvatar] = useState<AvatarPosition | null>(() => avatarStart(painted));
+  // 처음에는 정원 전체를 보여 준다. 내 캐릭터는 처음부터 정원에 서 있고, 놀러 간 정원은 친구의 말풍선을 누르면 다가간다.
+  const [camera, setCamera] = useState<Camera>(WIDE);
   const [moving, setMoving] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -162,6 +164,7 @@ export function GardenWalk({ onSelect, onSecret, canDecorate = false, host, shar
     if (sound.on) playGardenSound("place");
     setDecorStatus(DECOR_COPY.saved);
     setPlacing(null);
+    setAvatar((current) => current ?? avatarStart(painted));
   }
 
   function remove(kind: DecorKind) {

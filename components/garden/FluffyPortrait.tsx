@@ -86,7 +86,7 @@ function Bouquet() {
   );
 }
 
-export function FluffyPortrait({ animal, fur }: { animal: Animal; fur: string }) {
+export function FluffyPortrait({ animal, fur, bouquet = true }: { animal: Animal; fur: string; bouquet?: boolean }) {
   const id = useId();
   const belly = mix(fur, "#FFF6E8", 0.7);
   const dark = animal === "panda" ? "#4A3B35" : fur;
@@ -126,8 +126,8 @@ export function FluffyPortrait({ animal, fur }: { animal: Animal; fur: string })
         <ellipse cx="-31" cy="-24" rx="9" ry="13" fill={dark} transform="rotate(14 -31 -24)" />
         <ellipse cx="-12" cy="-3" rx="11" ry="6" fill={dark} />
         <ellipse cx="13" cy="-3" rx="11" ry="6" fill={dark} />
-        <ellipse {...HEAD} fill={fur} />
       </g>
+      <ellipse {...HEAD} fill={fur} />
       <g clipPath={`url(#${id}-body)`} fill="none" strokeLinecap="round" strokeWidth="0.9" opacity="0.4">
         {bodyStrokes.map((s, i) => <path key={i} d={s.d} stroke={s.color} />)}
       </g>
@@ -151,7 +151,7 @@ export function FluffyPortrait({ animal, fur }: { animal: Animal; fur: string })
       <ellipse cx="25" cy="-50" rx="9" ry="5.5" fill="#F5A38F" opacity="0.62" />
       <ellipse cx="0" cy="-53.5" rx="2.6" ry="1.9" fill={animal === "fox" ? eye : "#C98B84"} />
       <path d="M0-51.6v2.6m0 0q-2.6 2.4-5 0m5 0q2.6 2.4 5 0" fill="none" stroke="#A8736B" strokeWidth="0.9" strokeLinecap="round" />
-      <Bouquet />
+      {bouquet && <Bouquet />}
       <g filter={`url(#${id}-fuzz)`}>
         <ellipse cx="33" cy="-20" rx="9" ry="12" fill={dark} transform="rotate(-24 33 -20)" />
         <ellipse cx="9" cy="-18" rx="8" ry="11" fill={dark} transform="rotate(30 9 -18)" />

@@ -2,7 +2,7 @@
 // 나만의 정원 화면. 무엇을 골랐는지, 어떤 계절·빛으로 볼지만 상태로 가진다.
 import { useState } from "react";
 import { GARDEN_STYLE_COPY, gardenerWelcome } from "@/lib/brand";
-import { EMOTIONS, EMOTION_KEYS } from "@/lib/emotions";
+import { EMOTION_KEYS, emotionOf } from "@/lib/emotions";
 import {
   formatKoreanDate,
   gardenSummary,
@@ -64,23 +64,18 @@ export function GardenView({ garden, initialPick, gardenerName, entries }: { gar
   const [styleError, setStyleError] = useState(false);
   const avatarLook = useAvatarChoice();
   const welcome = useWelcome();
-  const [seasonPick, setSeasonPick] = useState<Season | null>();
-  const [timePick, setTimePick] = useState<TimeOfDay | null>();
-  const seasonChoice = seasonPick === undefined ? (style.painted ? null : style.season) : seasonPick;
-  const timeChoice = timePick === undefined ? (style.painted ? null : style.time) : timePick;
-  const season = seasonChoice ?? seasonOf(now);
-  const time = timeChoice ?? timeOfDay(now.getHours());
+  const [seasonPick, setSeasonPick] = useState<Season | null>(null);
+  const [timePick, setTimePick] = useState<TimeOfDay | null>(null);
+  const season = seasonPick ?? seasonOf(now);
+  const time = timePick ?? timeOfDay(now.getHours());
 
   function chooseStyle(value: string) {
-    const saved = preference.choose(gardenStyle(value));
-    setStyleError(!saved);
-    if (saved) {
-      setSeasonPick(undefined);
-      setTimePick(undefined);
-    }
+    setStyleError(!preference.choose(gardenStyle(value)));
   }
 
   const summary = gardenSummary(garden);
+  // 이름을 붙여 심은 새 감정도 도감에 식물과 함께 이어서 나온다.
+  const namedEmotions = [...new Set(garden.plants.map(({ emotion }) => emotion))].filter((id) => !(EMOTION_KEYS as string[]).includes(id));
 
   const [closeup, setCloseup] = useState<Pick | null>(null);
   const [secretOpen, setSecretOpen] = useState(false);
@@ -134,8 +129,8 @@ export function GardenView({ garden, initialPick, gardenerName, entries }: { gar
           <GardenWalk key={preference.choice} garden={garden} now={now} season={season} time={time} painted={style.painted} lush={style.lush} birds canDecorate avatarName={gardenerName ?? undefined} selected={pick}
             onSelect={select} onSecret={() => setSecretOpen(true)} />
           <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-beige/70 bg-paper/70 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
-            <Segmented label="계절" value={seasonChoice} options={SEASONS} names={SEASON_LABELS} onChange={setSeasonPick} />
-            <Segmented label="빛" value={timeChoice} options={TIMES} names={TIME_LABELS} onChange={setTimePick} />
+            <Segmented label="계절" value={seasonPick} options={SEASONS} names={SEASON_LABELS} onChange={setSeasonPick} />
+            <Segmented label="빛" value={timePick} options={TIMES} names={TIME_LABELS} onChange={setTimePick} />
           </div>
         </section>
 
@@ -209,8 +204,8 @@ export function GardenView({ garden, initialPick, gardenerName, entries }: { gar
           </div>
         </div>
         <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {EMOTION_KEYS.map((k) => {
-            const e = EMOTIONS[k];
+          {[...EMOTION_KEYS, ...namedEmotions].map((k) => {
+            const e = emotionOf(k);
             return (
               <li key={k} className="paper-card flex flex-col items-center px-3 pb-4 pt-3 text-center">
                 <PlantThumb emotion={k} stage={3} size={58} />

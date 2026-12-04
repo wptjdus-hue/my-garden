@@ -1,19 +1,24 @@
 import type { GardenDecor } from "@/lib/garden-decor";
 import { SAMPLE_GARDEN, SAMPLE_NOW } from "@/lib/sample-garden";
 import { GARDEN_HOSTS } from "@/lib/garden-host";
+import { NEIGHBORS, type NeighborId } from "@/lib/neighbors";
 import { VISIT_STYLES, type VisitStyle } from "@/lib/visit-gardens";
 import { GardenWalk } from "./GardenWalk";
 
 const scenery = { ...SAMPLE_GARDEN, plants: SAMPLE_GARDEN.plants.map((plant) => ({ ...plant, note: "" })), trees: [], seeds: [] };
 
-export function VisitScene({ style, name, decor }: { style: VisitStyle; name?: string; decor?: GardenDecor }) {
-  const scene = VISIT_STYLES[style];
+// 이웃 정원(문으로 들어가는 곳)이나 사람들이 열어 둔 정원 풍경으로 들어간다. 처음에는 정원 전체를 보여 준다.
+export function VisitScene({ style, neighbor, name, decor }: { style?: VisitStyle; neighbor?: NeighborId; name?: string; decor?: GardenDecor }) {
+  if (neighbor) {
+    const place = NEIGHBORS[neighbor];
+    return (
+      <GardenWalk key={neighbor} garden={{ ...scenery, name: place.title }} now={new Date(SAMPLE_NOW)} season={place.season} time={place.time}
+        painted scenery={neighbor} birds host={place.host} avatarName={name} sharedDecor={decor} />
+    );
+  }
+  const theme = VISIT_STYLES[style ?? "watercolor"];
   return (
-    <>
-      <h2 className="mt-2 font-serif text-2xl">{scene.title}</h2>
-      <p className="mb-4 mt-1 text-sm text-ink-soft">{scene.note}</p>
-      <GardenWalk key={style} garden={{ ...scenery, name: scene.title }} now={new Date(SAMPLE_NOW)} season={scene.season} time={scene.time}
-        painted={scene.painted} lush={scene.lush} birds host={GARDEN_HOSTS[style]} avatarName={name} sharedDecor={decor} />
-    </>
+    <GardenWalk key={style} garden={{ ...scenery, name: theme.title }} now={new Date(SAMPLE_NOW)} season={theme.season} time={theme.time}
+      painted={theme.painted} lush={theme.lush} birds host={GARDEN_HOSTS[style ?? "watercolor"]} avatarName={name} sharedDecor={decor} />
   );
 }

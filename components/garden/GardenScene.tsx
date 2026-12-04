@@ -10,6 +10,7 @@ import { DECOR_PLOTS, type GardenDecor } from "@/lib/garden-decor";
 import { BirdVisit } from "./BirdVisit";
 import type { Point } from "@/lib/garden-camera";
 import { WALK_COPY } from "@/lib/brand";
+import { SCENERY, type SceneryKind } from "./Scenery";
 import { Watercolor } from "./Watercolor";
 // 정원 한 장면을 그린다: 하늘 → 언덕 → 들판 → 온실·오솔길·연못 → 나무와 꽃 → 날리는 빛.
 // 그림만 맡고, 무엇을 골랐는지는 부모(GardenView)가 가진다.
@@ -48,6 +49,7 @@ interface Props {
   decorative?: boolean; // 첫 화면 배경처럼 고를 수 없게 그릴 때
   cover?: boolean; // 화면을 가득 채우기 (넘치는 가장자리는 잘라 냄)
   painted?: boolean;
+  scenery?: SceneryKind; // 연못 그림 대신 쓰는 색다른 풍경
   lush?: boolean; // 들꽃을 빽빽하게 더 심어 무성하게 (첫 화면 문 너머)
 }
 
@@ -82,7 +84,7 @@ const SUN: Record<TimeOfDay, [number, number, number]> = {
 // 같은 id 는 늘 같은 흔들림 박자
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
 
-export function GardenScene({ garden, now, season, time, selected, onSelect, onSecret, avatarChoice = DEFAULT_AVATAR, birds = false, destination, decor, placing = false, avatar, avatarName, moving = false, host, onHost, decorative = false, cover = false, painted = false, lush = false }: Props) {
+export function GardenScene({ garden, now, season, time, selected, onSelect, onSecret, avatarChoice = DEFAULT_AVATAR, birds = false, destination, decor, placing = false, avatar, avatarName, moving = false, host, onHost, decorative = false, cover = false, painted = false, scenery, lush = false }: Props) {
   const look = AVATARS[avatarChoice];
   const hostPosition = hostSpot(painted, host?.activity);
   const sky = SKIES[time];
@@ -244,7 +246,9 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
         </filter>
       </defs>
 
-      {painted ? (
+      {painted && scenery ? (
+        SCENERY[scenery]()
+      ) : painted ? (
         <image
           href="/garden-entrance.webp"
           width={SCENE.width}
@@ -348,7 +352,7 @@ export function GardenScene({ garden, now, season, time, selected, onSelect, onS
       )}
 
       {/* 온실과 씨앗 */}
-      {painted && <PaintedWater night={night} />}
+      {painted && !scenery && <PaintedWater night={night} />}
       {decor && <GardenDecorArt decor={decor} />}
       <g transform={`translate(${greenhouse.x} ${greenhouse.y}) scale(0.88)`}>
         {painted ? seeds : <Greenhouse night={night} winter={winter}>{seeds}</Greenhouse>}

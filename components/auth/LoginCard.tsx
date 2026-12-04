@@ -57,7 +57,7 @@ export function LoginCard() {
         <p role="status" className="mt-5 rounded-2xl bg-blush/40 px-4 py-3 text-xs leading-5 text-ink-soft">
           아직 정원 서버(Supabase)가 연결되지 않았어요. <code>.env.local</code> 에 주소와 공개 키를 넣으면 가입할 수 있어요.{" "}
           <Link href="/garden" className="underline underline-offset-2">
-            예시 정원 둘러보기
+            먼저 둘러보기
           </Link>
         </p>
       )}

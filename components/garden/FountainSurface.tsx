@@ -49,12 +49,6 @@ export function FountainSurface({ choice, time, onClose }: { choice: AvatarChoic
         <image href="/fountain-water.webp" width="1200" height="760" preserveAspectRatio="xMidYMid slice" />
         <rect width="1200" height="760" fill={`url(#${wash})`} opacity={time === "night" ? 0.34 : 0.16} />
         {/* 얼굴은 늘이거나 일그러뜨리지 않고 같은 비율로만 키운다 */}
-        <g className="surface-portrait">
-          <ellipse cx="600" cy="420" rx="250" ry="270" fill="#FFFFFF" opacity="0.2" />
-          <g transform="translate(600 650) scale(4.4)">
-            <FluffyPortrait animal={look.animal} fur={look.fur} />
-          </g>
-        </g>
         <g fill="none" stroke="#F4F4E0" strokeLinecap="round">
           <path className="surface-ring" d="M375 419Q490 397 593 416T846 424" strokeWidth="2.1" />
           <path className="surface-ring" d="M401 366Q505 350 603 367T786 369" strokeWidth="1.4" style={{ animationDelay: "-3.8s" }} />
@@ -64,6 +58,10 @@ export function FountainSurface({ choice, time, onClose }: { choice: AvatarChoic
           ))}
         </g>
         <rect width="1200" height="760" fill={`url(#${vignette})`} />
+      </svg>
+      <svg viewBox="-55 -121 112 130" aria-hidden="true"
+        className="absolute left-1/2 top-1/2 h-[min(62dvh,105vw)] w-[min(60dvh,82vw)] -translate-x-1/2 -translate-y-1/2">
+        <FluffyPortrait animal={look.animal} fur={look.fur} />
       </svg>
       <button type="button" onClick={() => dialog.current?.close()}
         className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-beige bg-paper/95 px-5 py-2.5 text-sm text-olive-deep shadow-sm">

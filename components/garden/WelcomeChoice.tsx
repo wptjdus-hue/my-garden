@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WELCOME_COPY as copy } from "@/lib/brand";
 import { AVATARS, type AvatarChoice } from "@/lib/avatar-choices";
 import { VISIT_STYLES, type VisitStyle } from "@/lib/visit-gardens";
-import { AvatarArt } from "./AvatarArt";
+import { FluffyPortrait } from "./FluffyPortrait";
 
 const choices = Object.keys(AVATARS) as AvatarChoice[];
 
@@ -15,10 +15,14 @@ export function WelcomeChoice({ initial, initialStyle, onDone }: { initial: Avat
   const [avatar, setAvatar] = useState<AvatarChoice>(initial);
   const [style, setStyle] = useState<VisitStyle>(initialStyle);
   const [error, setError] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, []);
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="welcome-title"
-      className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-[#2e3226]/45 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-3xl rounded-3xl border border-beige bg-paper p-6 shadow-xl sm:p-8">
+    <dialog ref={dialog} aria-labelledby="welcome-title" onCancel={(event) => event.preventDefault()}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-3xl border border-beige bg-paper p-0 shadow-xl backdrop:bg-ink/45 backdrop:backdrop-blur-sm">
+      <div className="p-4 sm:p-8">
         <h2 id="welcome-title" className="font-serif text-3xl text-ink">{copy.title}</h2>
         <p className="mt-1 text-sm text-ink-soft">{copy.styleHint}</p>
         <fieldset className="mt-4">
@@ -42,10 +46,10 @@ export function WelcomeChoice({ initial, initialStyle, onDone }: { initial: Avat
               const look = AVATARS[id];
               return (
                 <label key={id} className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border border-beige px-1 py-2 text-center text-sm text-ink has-checked:border-sage-deep has-checked:bg-linen">
-                  <svg viewBox="-50 -114 100 122" className="h-28 w-full" aria-hidden="true">
-                    <AvatarArt at={{ x: 0, y: 0 }} animal={look.animal} fur={look.fur} coat={look.coat} />
+                  <svg viewBox="-50 -114 100 122" className="h-16 w-full sm:h-28" aria-hidden="true">
+                    <FluffyPortrait animal={look.animal} fur={look.fur} bouquet={false} />
                   </svg>
-                  <span className="flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="flex items-center gap-1.5 ">
                     <input type="radio" name="welcome-avatar" checked={avatar === id} onChange={() => setAvatar(id)} className="accent-olive-deep" />
                     {look.label}
                   </span>
@@ -58,6 +62,6 @@ export function WelcomeChoice({ initial, initialStyle, onDone }: { initial: Avat
         <button type="button" onClick={() => setError(!onDone(avatar, style))}
           className="mt-5 w-full rounded-full bg-sage-deep px-5 py-3 text-sm text-paper hover:opacity-90">{copy.enter}</button>
       </div>
-    </div>
+    </dialog>
   );
 }

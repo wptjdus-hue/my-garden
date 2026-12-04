@@ -14,6 +14,7 @@ export interface GardenHost {
   choices: readonly { label: string; response: string }[];
   thanks: string;
   fallback: string;
+  keywords?: readonly RegExp[]; // 있으면 choices 와 같은 순서로 말 속 낱말을 보고 답한다
 }
 
 export const GARDEN_HOSTS: Record<VisitStyle, GardenHost> = {
@@ -61,6 +62,11 @@ export function hostReply(host: GardenHost, message: string): string {
   if (selected) return selected.response;
   if (/^(안녕|반가)/.test(text)) return host.hello;
   if (/고마|감사/.test(text)) return host.thanks;
+
+  if (host.keywords) {
+    const index = host.keywords.findIndex((pattern) => pattern.test(text));
+    return index >= 0 ? host.choices[index].response : host.fallback;
+  }
 
   switch (host.activity) {
     case "tea":

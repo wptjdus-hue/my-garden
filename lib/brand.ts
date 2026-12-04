@@ -54,12 +54,15 @@ export const REFLECTION_COPY = {
 } as const;
 
 export const VISIT_COPY = {
-  title: "정원 산책",
-  intro: "다른 풍경에 잠깐 머물다 가세요.",
+  title: "다른 정원 놀러가기",
   home: "내 정원으로 돌아가기",
-  back: "정원 목록으로",
-  samples: "둘러볼 수 있는 예시 정원",
-  public: "정원사가 열어 둔 풍경",
+  back: "다른 문 고르기",
+  door: "문을 열고 들어가기",
+  invitation: "초대장",
+  invitationInput: "받은 초대장 링크",
+  invitationEnter: "초대장으로 들어가기",
+  invitationInvalid: "초대장 링크를 확인해 주세요.",
+  public: "열려 있는 정원",
   loading: "열린 정원을 찾는 중…",
   empty: "아직 열어 둔 정원이 없어요.",
   share: "손님에게 정원 풍경 열기",
@@ -110,10 +113,10 @@ export function gardenerWelcome(name: string) {
 }
 
 export const INVITE_COPY = {
-  title: "마이가든 정원 초대장",
-  sampleTitle: "예시 정원 초대장",
+  title: "정원 초대장",
+  sampleTitle: "정원 초대장",
   text: "정원에 놀러 오세요. 주민에게 인사하고 천천히 둘러봐요.",
-  enter: "초대받은 정원 들어가기",
+  enter: "들어가기",
   back: "정원 산책으로",
   loading: "초대장을 확인하는 중…",
   error: "초대장을 불러오지 못했어요.",
@@ -124,7 +127,6 @@ export const INVITE_COPY = {
   copy: "링크 복사",
   copied: "초대장 링크를 복사했어요.",
   manualCopy: "선택된 링크를 복사해 보내 주세요.",
-  seeSample: "예시 초대장 열기",
 } as const;
 
 export const AVATAR_COPY = {
