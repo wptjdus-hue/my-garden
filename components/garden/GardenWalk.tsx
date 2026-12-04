@@ -28,6 +28,7 @@ interface Props {
   time: TimeOfDay;
   painted?: boolean;
   lush?: boolean;
+  open?: boolean;
   scenery?: SceneryKind;
   watering?: { id: string; n: number };
   selected?: Pick | null;

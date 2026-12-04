@@ -158,7 +158,7 @@ export function GardenView({ garden: base, initialPick, gardenerName, entries }:
               {styleError && <p role="alert" className="mt-1 text-sm">{GARDEN_STYLE_COPY.error}</p>}
             </div>
           )}
-          <GardenWalk key={preference.choice} watering={pour} garden={garden} now={now} season={season} time={time} painted={style.painted} lush={style.lush} birds canDecorate avatarName={gardenerName ?? undefined} selected={pick}
+          <GardenWalk key={preference.choice} watering={pour} garden={garden} now={now} season={season} time={time} painted={style.painted} lush={style.lush} open={style.open} birds canDecorate avatarName={gardenerName ?? undefined} selected={pick}
             onSelect={select} onSecret={() => { if (sound.on) playGardenSound("tree"); setChestOpening(true); }} />
           <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-beige/70 bg-paper/70 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
             <Segmented label="계절" value={seasonPick} options={SEASONS} names={SEASON_LABELS} onChange={setSeasonPick} />

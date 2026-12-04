@@ -19,6 +19,6 @@ export function VisitScene({ style, neighbor, name, decor }: { style?: VisitStyl
   const theme = VISIT_STYLES[style ?? "watercolor"];
   return (
     <GardenWalk key={style} garden={{ ...scenery, name: theme.title }} now={new Date(SAMPLE_NOW)} season={theme.season} time={theme.time}
-      painted={theme.painted} lush={theme.lush} birds host={GARDEN_HOSTS[style ?? "watercolor"]} avatarName={name} sharedDecor={decor} />
+      painted={theme.painted} lush={theme.lush} open={theme.open} birds host={GARDEN_HOSTS[style ?? "watercolor"]} avatarName={name} sharedDecor={decor} />
   );
 }
